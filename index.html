@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1b4d">
+<meta name="format-detection" content="telephone=no">
+<title>Il giro del mondo di Robert</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- gradienti condivisi dagli SVG (Robert) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="svgDefs"></defs></svg>
+
+<div id="app">
+
+  <!-- ===================== CARICAMENTO ===================== -->
+  <section id="s-load" class="screen active">
+    <div class="sky"></div>
+    <div class="center-col">
+      <div class="load-logo">🐧✈️</div>
+      <div class="load-title">Il giro del mondo<br>di Robert</div>
+      <div class="load-bar"><i id="loadFill"></i></div>
+      <div class="load-txt" id="loadTxt">Scaldo i motori…</div>
+    </div>
+  </section>
+
+  <!-- ===================== MENU ===================== -->
+  <section id="s-menu" class="screen">
+    <div class="sky"></div><div class="snow" id="snowMenu"></div><div class="hills"></div>
+    <div class="menu-top">
+      <h1 class="logo"><span>Il giro del mondo</span><b>di Robert</b></h1>
+    </div>
+    <div class="menu-hero">
+      <div class="bubble menu-bubble"><span id="menuText"></span></div>
+      <div class="hero-plane" id="heroPlane"></div>
+    </div>
+    <div class="menu-bottom">
+      <button class="btn btn-big btn-red" id="btnPlay">VOLA!</button>
+      <div class="row">
+        <button class="btn btn-gold" id="btnPassport">📖 Passaporto</button>
+        <div class="record-chip">🏆 Record <b id="menuRecord">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GIOCO ===================== -->
+  <section id="s-game" class="screen">
+    <div class="sky"></div>
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hearts" id="hearts"></div>
+        <div class="stage-no" id="stageNo">Tappa 1/4</div>
+      </div>
+      <div class="fuel" id="fuelBox">
+        <span class="fuel-ico">⛽</span>
+        <div class="fuel-bar"><i id="fuelFill"></i><div class="fuel-ghost" id="fuelGhost"></div></div>
+        <b id="fuelNum">100</b>
+      </div>
+      <div class="hud-right">
+        <div class="score" id="score">0</div>
+        <div class="combo" id="combo">x1</div>
+      </div>
+      <button class="pause-btn" id="btnPause" aria-label="Pausa">❚❚</button>
+    </header>
+
+    <div class="stage" id="stage">
+      <svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="stage-tag" id="stageTag"></div>
+      <div class="gain" id="gain"></div>
+    </div>
+
+    <div class="dialog">
+      <div class="robert-wrap" id="robert"></div>
+      <div class="bubble"><span id="bubbleText"></span></div>
+    </div>
+
+    <div class="panel">
+      <!-- scelta destinazione -->
+      <div class="pane" id="paneDest">
+        <div class="dest-list" id="destList"></div>
+        <button class="btn btn-big btn-red" id="btnGo" disabled>Scegli una meta</button>
+      </div>
+      <!-- domanda -->
+      <div class="pane" id="paneQ">
+        <div class="timer"><i id="timerFill"></i><b id="timerNum">20</b></div>
+        <div class="answers" id="answers"></div>
+        <div class="aids" id="aids">
+          <button class="aid" data-aid="fifty"><span class="aid-ico">½</span><span class="aid-name">50/50</span><em>0</em></button>
+          <button class="aid" data-aid="radar"><span class="aid-ico">📡</span><span class="aid-name">Radar</span><em>0</em></button>
+          <button class="aid" data-aid="vento"><span class="aid-ico">💨</span><span class="aid-name">Vento</span><em>0</em></button>
+        </div>
+      </div>
+      <!-- nota e continua -->
+      <div class="pane" id="paneNext">
+        <div class="note" id="noteBox"></div>
+        <button class="btn btn-big btn-green" id="btnNext">Avanti</button>
+      </div>
+    </div>
+
+    <!-- pausa -->
+    <div class="overlay" id="pauseOv">
+      <div class="card">
+        <h2>Pausa</h2>
+        <button class="btn btn-big btn-green" id="btnResume">Riprendi</button>
+        <button class="btn btn-ghost" id="btnQuit">Esci al menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PASSAPORTO ===================== -->
+  <section id="s-passport" class="screen">
+    <div class="sky"></div>
+    <div class="pp-head">
+      <h2>Passaporto di Robert</h2>
+      <div class="pp-sum" id="ppSum"></div>
+    </div>
+    <div class="pp-grid-wrap"><div class="pp-grid" id="ppGrid"></div></div>
+    <div class="pp-foot"><button class="btn btn-big btn-red" id="btnPpBack">Indietro</button></div>
+  </section>
+
+  <!-- ===================== RISULTATO ===================== -->
+  <section id="s-result" class="screen">
+    <div class="sky"></div><div class="snow" id="snowRes"></div>
+    <div class="res-top">
+      <div class="res-banner" id="resBanner">Che viaggio!</div>
+      <div class="res-rank" id="resRank">Pilota</div>
+    </div>
+    <div class="res-mid">
+      <div class="robert-wrap res-robert" id="resRobert"></div>
+      <div class="bubble"><span id="resText"></span></div>
+    </div>
+    <div class="res-card">
+      <div class="res-score"><small>Punteggio</small><b id="resScore">0</b></div>
+      <div class="res-new" id="resNew">🏆 NUOVO RECORD!</div>
+      <div class="res-stats">
+        <div><small>Record</small><b id="resRecord">0</b></div>
+        <div><small>Tappe</small><b id="resStops">0/4</b></div>
+        <div><small>Cuori</small><b id="resHearts">0</b></div>
+      </div>
+      <div class="res-balls" id="resBalls"></div>
+    </div>
+    <div class="res-btns">
+      <button class="btn btn-big btn-red" id="btnAgain">Rigioca</button>
+      <div class="row">
+        <button class="btn btn-gold" id="btnResPassport">📖 Passaporto</button>
+        <button class="btn btn-ghost" id="btnResMenu">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- sipario tra le schermate, fuochi d'artificio, premio pallina -->
+  <div id="wipe"></div>
+  <canvas id="fx"></canvas>
+  <div id="ballOv" class="ball-ov"></div>
+</div>
+
+<script src="data/config.js"></script>
+<script src="data/testi.js"></script>
+<script src="data/countries.js"></script>
+<script src="data/map.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/robert.js"></script>
+<script src="js/map.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

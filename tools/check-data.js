@@ -1,0 +1,39 @@
+// Controlla i dati del gioco:  node tools/check-data.js
+// Verifica: 4 risposte distinte per domanda, lunghezze, nota presente, bandiere e mappa coerenti, domande obbligatorie del finale.
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const root = path.join(__dirname, '..');
+const ctx = { window: {} }; vm.createContext(ctx);
+['data/config.js', 'data/testi.js', 'data/countries.js', 'data/map.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx));
+const { countries, stronzio } = ctx.window.GAME_DATA, MAP = ctx.window.MAP_DATA;
+let problems = 0, nGeo = 0, nChim = 0; const bad = m => { problems++; console.log('PROBLEMA:', m); };
+const types = {};
+function checkQ(q, where) {
+  const all = [q.a, ...q.w];
+  if (new Set(all.map(x => x.toLowerCase())).size !== 4) bad(where + ': risposte non distinte -> ' + q.q);
+  if (q.q.length > 100) bad(where + ': domanda lunga (' + q.q.length + ') -> ' + q.q);
+  all.forEach(a => { if (a.length > 30) bad(where + ': risposta lunga (' + a.length + ') -> ' + a); });
+  if (!q.nota) bad(where + ': manca la nota -> ' + q.q);
+  if (q.w.some(w => !w)) bad(where + ': risposta vuota');
+}
+const ids = new Set(), syms = {};
+countries.forEach(c => {
+  if (ids.has(c.id)) bad('id doppio ' + c.id); ids.add(c.id);
+  if (!fs.existsSync(path.join(root, c.flagFile))) bad(c.id + ': manca la bandiera ' + c.flagFile);
+  if (!MAP.countries[c.id]) bad(c.id + ': manca nella mappa (data/map.js)');
+  if (!(c.lat >= -90 && c.lat <= 90 && c.lon >= -180 && c.lon <= 180)) bad(c.id + ': coordinate');
+  if (c.geo.length < 2) bad(c.id + ': meno di 2 domande di geografia');
+  if (!c.finale && c.chim.length < 2) bad(c.id + ': meno di 2 domande di chimica');
+  c.geo.forEach((q, i) => { nGeo++; types[q.tipo] = (types[q.tipo] || 0) + 1; checkQ(q, c.id + ' geo#' + i); });
+  c.chim.forEach((q, i) => { nChim++; checkQ(q, c.id + ' chim#' + i); });
+  (syms[c.elemento.s] = syms[c.elemento.s] || []).push(c.id);
+});
+stronzio.forEach((q, i) => { nChim++; checkQ(q, 'stronzio#' + i); });
+if (!stronzio.some(q => /colore/i.test(q.q) && q.a === 'Rosso')) bad('manca la domanda sul colore della fiamma (rosso)');
+if (!stronzio.some(q => /gruppo/i.test(q.q) && /alcalino-terrosi/.test(q.a))) bad('manca la domanda sul gruppo dello stronzio-90');
+const fin = countries.filter(c => c.finale).map(c => c.id).sort().join(',');
+if (fin !== 'gb,ua') bad('i paesi del finale dovrebbero essere gb e ua: ' + fin);
+console.log('Paesi:', countries.length, '| domande geografia:', nGeo, '| chimica (con stronzio):', nChim);
+console.log('Tipi di geografia:', JSON.stringify(types));
+console.log('Palline duplicate (stesso simbolo):', Object.entries(syms).filter(([k, v]) => v.length > 1).map(([k, v]) => k + '=' + v.join('/')).join('; ') || 'nessuna');
+console.log(problems ? problems + ' problemi' : 'Tutto ok');
+process.exit(problems ? 1 : 0);

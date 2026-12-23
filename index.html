@@ -41,8 +41,9 @@
       <button class="btn btn-big btn-red" id="btnPlay">VOLA!</button>
       <div class="row">
         <button class="btn btn-gold" id="btnPassport">📖 Passaporto</button>
-        <div class="record-chip">🏆 Record <b id="menuRecord">0</b></div>
+        <button class="btn btn-cyan" id="btnCloset">🎩 Look</button>
       </div>
+      <div class="record-chip">🏆 <b id="menuRecord">0</b> <span>·</span> 🌍 <b id="menuRush">0</b> paesi</div>
     </div>
   </section>
 
@@ -117,15 +118,64 @@
       <h2>Passaporto di Robert</h2>
       <div class="pp-sum" id="ppSum"></div>
     </div>
-    <div class="pp-grid-wrap"><div class="pp-grid" id="ppGrid"></div></div>
+    <div class="tabs" id="ppTabs">
+      <button class="tab on" data-tab="tree">🎄 Albero</button>
+      <button class="tab" data-tab="stamps">🛂 Timbri</button>
+      <button class="tab" data-tab="world">🌍 Mappa</button>
+    </div>
+    <div class="pp-grid-wrap" id="ppWrap">
+      <div id="ppTree" class="pp-panel"></div>
+      <div class="pp-grid pp-panel" id="ppGrid"></div>
+      <div class="pp-grid pp-world pp-panel" id="ppWorld"></div>
+    </div>
     <div class="pp-foot"><button class="btn btn-big btn-red" id="btnPpBack">Indietro</button></div>
+  </section>
+
+  <!-- ===================== ARMADIO DI ROBERT ===================== -->
+  <section id="s-closet" class="screen">
+    <div class="sky"></div>
+    <div class="pp-head"><h2>Look di Robert</h2><div class="pp-sum" id="clSum"></div></div>
+    <div class="closet-stage"><div class="robert-wrap closet-robert" id="closetRobert"></div></div>
+    <div class="tabs" id="clTabs">
+      <button class="tab on" data-slot="hat">Cappello</button>
+      <button class="tab" data-slot="face">Viso</button>
+      <button class="tab" data-slot="neck">Collo</button>
+    </div>
+    <div class="closet-grid" id="clGrid"></div>
+    <div class="pp-foot"><button class="btn btn-big btn-green" id="btnClBack">Fatto</button></div>
+  </section>
+
+  <!-- ===================== CORSA AL TEMPO ===================== -->
+  <section id="s-rush" class="screen">
+    <div class="sky rush-sky"></div>
+    <header class="rush-hud">
+      <div class="rush-found"><span>🌍</span><b id="rFound">0</b></div>
+      <div class="timer rush-timer" id="rTimer"><i id="rTimerFill"></i><b id="rTimerNum">60</b><span class="tchg" id="rTchg"></span></div>
+      <div class="hud-right"><div class="score" id="rScore">0</div><div class="combo" id="rCombo">x1</div></div>
+    </header>
+    <div class="rush-stage" id="rStage">
+      <svg id="rMap" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="rush-target" id="rTarget">
+        <div class="robert-wrap rt-robert" id="rRobert"></div>
+        <img class="rt-flag" id="rFlag" alt="">
+        <div class="rt-info"><div class="rt-name" id="rName">…</div><div class="rt-lv" id="rLv"></div></div>
+      </div>
+      <div class="rush-toast" id="rToast"></div>
+      <div class="rush-hint" id="rHint"></div>
+      <div class="rush-count" id="rCount"></div>
+      <div class="rush-ctrl">
+        <button class="rc-btn" id="rZoomOut" aria-label="Allontana">−</button>
+        <button class="rc-btn rc-world" id="rWorld" aria-label="Tutto il mondo">🌍</button>
+        <button class="rc-btn" id="rZoomIn" aria-label="Avvicina">+</button>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== RISULTATO ===================== -->
   <section id="s-result" class="screen">
     <div class="sky"></div><div class="snow" id="snowRes"></div>
     <div class="res-top">
-      <div class="res-banner" id="resBanner">Che viaggio!</div>
+      <div class="res-banner" id="resBanner">Giro finito!</div>
       <div class="res-rank" id="resRank">Pilota</div>
     </div>
     <div class="res-mid">
@@ -137,15 +187,18 @@
       <div class="res-new" id="resNew">🏆 NUOVO RECORD!</div>
       <div class="res-stats">
         <div><small>Record</small><b id="resRecord">0</b></div>
-        <div><small>Tappe</small><b id="resStops">0/4</b></div>
-        <div><small>Cuori</small><b id="resHearts">0</b></div>
+        <div><small>Mete</small><b id="resStops">0</b></div>
+        <div><small>Corsa</small><b id="resHearts">0</b></div>
       </div>
+      <div class="res-rush" id="resRush"></div>
       <div class="res-balls" id="resBalls"></div>
+      <div class="res-unlock" id="resUnlock"></div>
     </div>
     <div class="res-btns">
       <button class="btn btn-big btn-red" id="btnAgain">Rigioca</button>
       <div class="row">
         <button class="btn btn-gold" id="btnResPassport">📖 Passaporto</button>
+        <button class="btn btn-cyan" id="btnResCloset">🎩 Look</button>
         <button class="btn btn-ghost" id="btnResMenu">Menu</button>
       </div>
     </div>
@@ -160,11 +213,13 @@
 <script src="data/config.js"></script>
 <script src="data/testi.js"></script>
 <script src="data/countries.js"></script>
+<script src="data/world.js"></script>
 <script src="data/map.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fireworks.js"></script>
 <script src="js/robert.js"></script>
 <script src="js/map.js"></script>
+<script src="js/rush.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

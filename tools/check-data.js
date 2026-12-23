@@ -3,8 +3,8 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..');
 const ctx = { window: {} }; vm.createContext(ctx);
-['data/config.js', 'data/testi.js', 'data/countries.js', 'data/map.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx));
-const { countries, stronzio } = ctx.window.GAME_DATA, MAP = ctx.window.MAP_DATA;
+['data/config.js', 'data/testi.js', 'data/countries.js', 'data/map.js', 'data/world.js', 'data/map50.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx));
+const { countries } = ctx.window.GAME_DATA, MAP = ctx.window.MAP_DATA, WORLD = ctx.window.WORLD, MAP50 = ctx.window.MAP50;
 let problems = 0, nGeo = 0, nChim = 0; const bad = m => { problems++; console.log('PROBLEMA:', m); };
 const types = {};
 function checkQ(q, where) {
@@ -22,17 +22,28 @@ countries.forEach(c => {
   if (!MAP.countries[c.id]) bad(c.id + ': manca nella mappa (data/map.js)');
   if (!(c.lat >= -90 && c.lat <= 90 && c.lon >= -180 && c.lon <= 180)) bad(c.id + ': coordinate');
   if (c.geo.length < 2) bad(c.id + ': meno di 2 domande di geografia');
-  if (!c.finale && c.chim.length < 2) bad(c.id + ': meno di 2 domande di chimica');
+  if (c.chim.length < 2) bad(c.id + ': meno di 2 domande di chimica');
   c.geo.forEach((q, i) => { nGeo++; types[q.tipo] = (types[q.tipo] || 0) + 1; checkQ(q, c.id + ' geo#' + i); });
   c.chim.forEach((q, i) => { nChim++; checkQ(q, c.id + ' chim#' + i); });
   (syms[c.elemento.s] = syms[c.elemento.s] || []).push(c.id);
 });
-stronzio.forEach((q, i) => { nChim++; checkQ(q, 'stronzio#' + i); });
-if (!stronzio.some(q => /colore/i.test(q.q) && q.a === 'Rosso')) bad('manca la domanda sul colore della fiamma (rosso)');
-if (!stronzio.some(q => /gruppo/i.test(q.q) && /alcalino-terrosi/.test(q.a))) bad('manca la domanda sul gruppo dello stronzio-90');
-const fin = countries.filter(c => c.finale).map(c => c.id).sort().join(',');
-if (fin !== 'gb,ua') bad('i paesi del finale dovrebbero essere gb e ua: ' + fin);
-console.log('Paesi:', countries.length, '| domande geografia:', nGeo, '| chimica (con stronzio):', nChim);
+// stronzio: Regno Unito e Ucraina hanno le domande sullo stronzio come domande di chimica normali
+const ua = countries.find(c => c.id === 'ua'), gb = countries.find(c => c.id === 'gb');
+if (!ua.chim.some(q => /colore/i.test(q.q) && q.a === 'Rosso')) bad('ua: manca la domanda sul colore della fiamma (rosso)');
+if (!ua.chim.some(q => /gruppo/i.test(q.q) && /alcalino-terrosi/.test(q.a))) bad('ua: manca la domanda sul gruppo dello stronzio-90');
+if (gb.chim.filter(q => q.fx === 'sr').length < 2) bad('gb: servono 2 domande sullo stronzio');
+// corsa al tempo
+const wids = new Set(); let lv = [0, 0, 0, 0];
+WORLD.forEach(w => {
+  if (wids.has(w.id)) bad('world: id doppio ' + w.id); wids.add(w.id); lv[w.lv]++;
+  if (!fs.existsSync(path.join(root, 'assets/flags/' + w.id + '.svg'))) bad('world: manca la bandiera ' + w.id);
+  if (!MAP50.countries[w.id] || !MAP50.pts[w.id]) bad('world: manca nella mappa 50m ' + w.id);
+  if (!w.nome || w.nome.length > 24) bad('world: nome da controllare ' + w.id);
+});
+countries.forEach(c => { if (!wids.has(c.id)) bad('l\'avventura ha ' + c.id + ' ma non è in world.js'); else { const w = WORLD.find(x => x.id === c.id); if (w.nome !== c.nome) console.log('nota: nome diverso', c.id, w.nome, '/', c.nome); } });
+if (WORLD.length < 80) bad('servono almeno 80 paesi nella corsa');
+console.log('Corsa al tempo:', WORLD.length, 'paesi (livello 1/2/3 =', lv[1] + '/' + lv[2] + '/' + lv[3] + ')');
+console.log('Paesi:', countries.length, '| domande geografia:', nGeo, '| chimica:', nChim);
 console.log('Tipi di geografia:', JSON.stringify(types));
 console.log('Palline duplicate (stesso simbolo):', Object.entries(syms).filter(([k, v]) => v.length > 1).map(([k, v]) => k + '=' + v.join('/')).join('; ') || 'nessuna');
 console.log(problems ? problems + ' problemi' : 'Tutto ok');

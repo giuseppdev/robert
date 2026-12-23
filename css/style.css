@@ -346,3 +346,123 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @media (prefers-reduced-motion: reduce) {
   .flake { display: none; }
 }
+
+/* ==========================================================================
+   AGGIUNTE: corsa al tempo, armadio di Robert, passaporto a schede, eventi di volo
+   ========================================================================== */
+.btn-cyan { --c: var(--cyan); }
+.record-chip span { opacity: .5; }
+.record-chip { font-size: 15px; padding: 6px 10px; }
+
+/* ---- eventi di volo ---- */
+.stage.turb { animation: rbShake .5s 3; }
+.stage.aurora::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg, rgba(88, 255, 170, .0), rgba(88, 255, 200, .45) 35%, rgba(180, 120, 255, .4) 65%, rgba(255, 138, 216, 0)); animation: auroraFx 2.6s ease-out both; mix-blend-mode: screen; }
+@keyframes auroraFx { 0% { opacity: 0; transform: translateX(-30%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(30%); } }
+.heart.gain { animation: bump .7s; }
+
+/* ---- schede (passaporto, armadio) ---- */
+.tabs { display: flex; gap: 6px; }
+.tab { flex: 1; min-height: 42px; border-radius: 14px 14px 4px 4px; border: 3px solid var(--ink); background: rgba(255, 255, 255, .85); font-weight: 700; font-size: 15px; box-shadow: 0 3px 0 var(--ink); }
+.tab.on { background: var(--gold); transform: translateY(-2px); }
+.pp-panel { display: none; }
+#ppWrap[data-tab=tree] #ppTree, #ppWrap[data-tab=stamps] #ppGrid, #ppWrap[data-tab=world] #ppWorld { display: grid; }
+#ppWrap[data-tab=tree] #ppTree { display: block; }
+#s-passport .tabs { margin-bottom: -4px; z-index: 2; }
+
+.tree-svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; }
+.tree-svg .slot { fill: rgba(255, 255, 255, .22); stroke: rgba(255, 255, 255, .5); stroke-width: 2; stroke-dasharray: 4 4; }
+.tree-svg .tball { cursor: pointer; animation: ansIn .45s both; animation-delay: calc(var(--i) * 40ms); transform-box: fill-box; transform-origin: 50% 0; }
+.tree-svg .tball.sel { animation: ballSway 1.4s ease-in-out infinite; }
+.tree-cap { text-align: center; font-weight: 700; font-size: 15px; min-height: 22px; color: var(--ink); }
+
+.pp-world { grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.pw { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.05; }
+.pw .fl { width: 100%; max-width: 62px; aspect-ratio: 4 / 3; border-radius: 7px; border: 2.5px solid var(--ink); object-fit: cover; background: #cfc6a8; display: grid; place-items: center; font-size: 22px; color: #9b9170; }
+.pw.lock .fl { background: repeating-linear-gradient(45deg, #d8cfb2 0 6px, #cfc6a8 6px 12px); }
+.pw .st { color: var(--gold-d); font-size: 12px; letter-spacing: 1px; min-height: 13px; text-shadow: 0 1px 0 var(--ink); }
+
+/* ---- armadio ---- */
+.closet-stage { display: grid; place-items: center; flex: 1; min-height: 120px; }
+.closet-robert { width: min(210px, 44dvh); height: min(220px, 46dvh); filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .15)); }
+.closet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 8px 0 2px; }
+.cl-item { display: grid; grid-template-columns: 58px 1fr; gap: 6px; align-items: center; text-align: left; min-height: 74px; padding: 4px 8px 4px 4px; background: #fff; border: 3.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
+.cl-item .robert-wrap { width: 54px; height: 58px; }
+.cl-item b { display: block; font-size: 14px; line-height: 1.05; }
+.cl-item small { display: block; font-size: 11.5px; font-weight: 600; opacity: .75; line-height: 1.1; margin-top: 2px; }
+.cl-item.sel { background: #fff3c4; box-shadow: 0 2px 0 var(--ink), 0 0 0 4px var(--gold); transform: translateY(2px); }
+.cl-item.lock { filter: grayscale(.9); opacity: .7; }
+.cl-item.lock b::after { content: ' 🔒'; }
+.cl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.cl-item.new b::after { content: ' ✨NUOVO'; color: var(--red-d); font-size: 11px; }
+
+/* ---- risultato ---- */
+.res-rush { font-size: 14px; font-weight: 700; margin-top: 4px; min-height: 0; }
+.res-rush:empty, .res-unlock:empty { display: none; }
+.res-unlock { margin-top: 5px; background: var(--gold); border: 3px solid var(--ink); border-radius: 12px; padding: 2px 8px; font-weight: 700; font-size: 14px; animation: breathe .8s 3; }
+.res-btns .row .btn { font-size: 15px; padding: 6px 8px; min-height: 48px; }
+
+/* ===================== CORSA AL TEMPO ===================== */
+.rush-sky { background:
+  radial-gradient(120% 55% at 50% 0%, rgba(255, 60, 70, .35), transparent 60%),
+  linear-gradient(180deg, #1b0c3f 0%, #3a1457 55%, #62184f 100%); }
+#s-rush { padding-left: 8px; padding-right: 8px; gap: 6px; }
+.rush-hud { display: grid; grid-template-columns: 62px 1fr 92px; gap: 8px; align-items: center; min-height: 52px; }
+.rush-found { display: flex; align-items: center; gap: 4px; justify-content: center; background: rgba(16, 26, 58, .75); border: 3px solid var(--ink); border-radius: 14px; color: #fff; height: 44px; font-size: 20px; }
+.rush-found b { font-size: 22px; color: var(--gold); }
+.rush-timer { height: 34px; border-radius: 16px; overflow: visible; }
+.rush-timer i { border-radius: 12px; }
+.rush-timer b { font-size: 19px; }
+.tchg { position: absolute; right: 8px; top: 38px; font-weight: 700; font-size: 18px; opacity: 0; pointer-events: none; -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; z-index: 3; }
+.tchg.good { color: #7dff9a; } .tchg.bad { color: #ff6a6a; }
+.tchg.show { animation: tchgUp 1.1s ease-out both; }
+@keyframes tchgUp { 0% { opacity: 0; transform: translateY(-6px) scale(.7); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(16px); } }
+.rush-timer.hurry i { background: linear-gradient(#ff8a7a, #e8433f); }
+.rush-timer.hurry { animation: lowFuel .4s infinite, hurryPulse .5s infinite; }
+@keyframes hurryPulse { 50% { transform: scale(1.025); } }
+
+.rush-stage { position: relative; flex: 1; min-height: 0; border-radius: 22px; border: 3.5px solid var(--ink); overflow: hidden; background: #0f1b4d; box-shadow: 0 4px 0 var(--ink); }
+#rMap { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#rMap.moving .m-border, #rMap.moving .m-grat { display: none; }
+#rMap { shape-rendering: geometricPrecision; }
+#rMap.moving { shape-rendering: optimizeSpeed; }
+#rMap .m-border { stroke-width: .5; }
+#rMap .rc { cursor: pointer; }
+.m-country.ok { fill: #3ddc84 !important; transition: none; }
+.m-country.found { fill: var(--gold); }
+.m-country.ko { fill: #ff4d4d !important; transition: none; }
+.m-country.blink { animation: blinkTgt .35s ease-in-out infinite alternate; }
+@keyframes blinkTgt { from { fill: #ffe066; } to { fill: #ff9d00; } }
+.r-line { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; animation: dash 1s linear infinite; }
+.r-ring { fill: none; stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: markPulse .8s ease-out infinite; }
+
+.rush-target { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; background: rgba(255, 255, 255, .96); border: 3.5px solid var(--ink); border-radius: 20px; box-shadow: 0 4px 0 rgba(16, 26, 58, .6); pointer-events: none; }
+.rush-target.pop { animation: ansIn .35s cubic-bezier(.2, 1.5, .4, 1) both; }
+.rt-robert { width: 50px; height: 54px; flex: none; }
+.rt-flag { width: 78px; height: 58px; object-fit: cover; border-radius: 9px; border: 3px solid var(--ink); background: #ddd; flex: none; }
+.rt-info { min-width: 0; }
+.rt-name { font-size: 26px; font-weight: 700; line-height: 1; overflow-wrap: anywhere; }
+.rt-lv { color: var(--gold-d); font-size: 15px; letter-spacing: 2px; text-shadow: 0 1px 0 rgba(16, 26, 58, .5); margin-top: 2px; }
+
+.rush-toast { position: absolute; left: 50%; top: 92px; transform: translate(-50%, -8px); max-width: 92%; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; padding: 6px 14px; border-radius: 14px; text-align: center; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+.rush-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.rush-hint { position: absolute; left: 14px; right: 14px; bottom: 92px; background: #fff; border: 3.5px solid var(--ink); border-radius: 18px; padding: 8px 12px; text-align: center; font-weight: 700; font-size: 15px; display: none; pointer-events: none; }
+.rush-hint.on { display: block; animation: ansIn .3s both; }
+.rush-count { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 130px; font-weight: 700; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; pointer-events: none; text-shadow: 0 8px 0 var(--ink); }
+.rush-count.on { display: flex; }
+.rush-count.beat { animation: countBeat .65s ease-out; }
+.rush-count.go { color: var(--gold); font-size: 96px; animation: countBeat .6s ease-out; }
+.rush-count.end { color: #ff6a6a; font-size: 84px; animation: countBeat .7s ease-out; }
+@keyframes countBeat { from { transform: scale(2.4); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); } }
+.rush-ctrl { position: absolute; left: 0; right: 0; bottom: calc(10px + var(--safe-b) * 0); display: flex; justify-content: center; gap: 14px; pointer-events: none; }
+.rc-btn { pointer-events: auto; width: 62px; height: 62px; border-radius: 20px; border: 3.5px solid var(--ink); background: #fff; font-size: 34px; font-weight: 700; line-height: 1; box-shadow: 0 5px 0 var(--ink); display: grid; place-items: center; }
+.rc-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.rc-world { background: var(--cyan); font-size: 28px; }
+@media (max-height: 640px) {
+  .rc-btn { width: 54px; height: 54px; font-size: 28px; }
+  .rt-name { font-size: 22px; } .rt-flag { width: 66px; height: 50px; }
+  .rush-toast { top: 80px; }
+  .closet-grid .cl-item { min-height: 64px; }
+}
+
+/* la mappa della corsa: solo i paesi in gioco ricevono i tocchi (confini, reticolo e mare no) */
+#rMap path:not(.rc), #rMap rect, #rMap line, #rMap circle { pointer-events: none; }

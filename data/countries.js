@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  // Elenco dei paesi. "finale: true" = paese del gran finale (tema stronzio).
+  // Elenco dei paesi dell'avventura. Il campo 'sr' in fondo a una domanda (stronzio) fa partire i fuochi rossi.
   var P = [
     /* ------------------------------ ITALIA ------------------------------ */
     {
@@ -451,46 +451,43 @@
           'I sali d\'argento sono sensibili alla luce: per questo servono per le pellicole.']
       ]
     },
-    /* ------------------------------ REGNO UNITO (finale) ------------------------------ */
+    /* ------------------------------ REGNO UNITO ------------------------------ */
     {
-      id: 'gb', fl: 'gb', nome: 'Regno Unito', capitale: 'Londra', lat: 51.51, lon: -0.13, finale: true,
+      id: 'gb', fl: 'gb', nome: 'Regno Unito', capitale: 'Londra', lat: 51.51, lon: -0.13,
       el: { s: 'Sr', nome: 'Stronzio', z: 38 },
       geo: [
         ['fiumi', 'Quale fiume attraversa Londra?', 'Tamigi', 'Severn', 'Tweed', 'Senna', 'Il Tamigi sfocia nel Mare del Nord.'],
         ['monumenti', 'Quale enorme cerchio di pietre preistorico si trova in Inghilterra?', 'Stonehenge', 'Carnac', 'Newgrange', 'Teotihuacan', 'Le pietre sono state erette oltre 4000 anni fa.'],
         ['moneta', 'Qual è la moneta del Regno Unito?', 'Sterlina', 'Euro', 'Corona', 'Dollaro', 'La sterlina è una delle monete più antiche ancora in uso.']
       ],
-      chim: []
+            chim: [
+        ['chimica', 'Da quale villaggio scozzese prende il nome lo stronzio?', 'Strontian', 'Stornoway', 'Stromness', 'Strathaven',
+          'Nel 1790 un minerale trovato vicino a Strontian rivelò un nuovo elemento.', 'sr'],
+        ['chimica', 'Chi isolò lo stronzio nel 1808 con l\'elettrolisi?', 'Humphry Davy', 'Marie Curie', 'Antoine Lavoisier', 'Robert Boyle',
+          'Davy isolò anche potassio, sodio, calcio, bario e magnesio.', 'sr']
+      ]
     },
-    /* ------------------------------ UCRAINA (finale) ------------------------------ */
+    /* ------------------------------ UCRAINA ------------------------------ */
     {
-      id: 'ua', fl: 'ua', nome: 'Ucraina', capitale: 'Kiev', lat: 50.45, lon: 30.52, finale: true,
-      el: { s: 'Sr', nome: 'Stronzio', z: 38 },
+      id: 'ua', fl: 'ua', nome: 'Ucraina', capitale: 'Kiev', lat: 50.45, lon: 30.52,
+      el: { s: 'Sr', nome: 'Stronzio-90', z: 38 },
       geo: [
         ['capitale', 'Qual è la capitale dell\'Ucraina?', 'Kiev', 'Leopoli', 'Odessa', 'Charkiv', 'Si scrive anche "Kyiv" ed è sul fiume Dnipro.'],
         ['mari', 'Quale mare bagna la costa sud dell\'Ucraina?', 'Mar Nero', 'Mar Baltico', 'Mar Caspio', 'Mare del Nord', 'Sul Mar Nero si affaccia Odessa.'],
         ['bandiera', 'Quali colori ha la bandiera ucraina, a bande orizzontali?', 'Azzurro sopra, giallo sotto', 'Giallo sopra, azzurro sotto', 'Bianco, rosso, nero', 'Rosso sopra, verde sotto', 'Ricorda il cielo sopra i campi di grano.']
       ],
-      chim: []
+            chim: [
+        ['chimica', 'Quale colore dà lo stronzio alla fiamma dei fuochi d\'artificio?', 'Rosso', 'Verde', 'Blu', 'Giallo',
+          'I sali di stronzio bruciano di rosso carminio; il verde è del bario, il blu del rame.', 'sr'],
+        ['chimica', 'Chernobyl ha liberato stronzio-90: in quale gruppo della tavola periodica sta lo stronzio?', 'Gruppo 2: alcalino-terrosi', 'Gruppo 1: alcalini', 'Gruppo 17: alogeni', 'Gruppo 18: gas nobili',
+          'Come il calcio, che sta nello stesso gruppo, lo stronzio si deposita nelle ossa: per questo lo stronzio-90 è pericoloso.', 'sr']
+      ]
     }
-  ];
-
-  // Domande di chimica del gran finale: sempre sullo stronzio (Sr).
-  // Le prime due (colore della fiamma e gruppo della tavola periodica) sono obbligatorie.
-  var STRONZIO = [
-    ['chimica', 'Quale colore dà lo stronzio alla fiamma dei fuochi d\'artificio?', 'Rosso', 'Verde', 'Blu', 'Giallo',
-      'I sali di stronzio bruciano di rosso carminio; il verde è del bario, il blu del rame.'],
-    ['chimica', 'Chernobyl ha liberato stronzio-90: in quale gruppo della tavola periodica sta lo stronzio?', 'Gruppo 2: alcalino-terrosi', 'Gruppo 1: alcalini', 'Gruppo 17: alogeni', 'Gruppo 18: gas nobili',
-      'Come il calcio, che sta nello stesso gruppo, lo stronzio si deposita nelle ossa: per questo lo stronzio-90 è pericoloso.'],
-    ['chimica', 'Da quale villaggio scozzese prende il nome lo stronzio?', 'Strontian', 'Stornoway', 'Stromness', 'Strathaven',
-      'Nel 1790 un minerale trovato vicino a Strontian rivelò un nuovo elemento.'],
-    ['chimica', 'Chi isolò lo stronzio nel 1808 con l\'elettrolisi?', 'Humphry Davy', 'Marie Curie', 'Antoine Lavoisier', 'Robert Boyle',
-      'Davy isolò anche potassio, sodio, calcio, bario e magnesio.']
   ];
 
   // ---- trasformazione delle righe compatte in oggetti (non toccare) ----
   function q(row) {
-    return { tipo: row[0], q: row[1], a: row[2], w: [row[3], row[4], row[5]], nota: row[6] || '' };
+    return { tipo: row[0], q: row[1], a: row[2], w: [row[3], row[4], row[5]], nota: row[6] || '', fx: row[7] || '' };
   }
   function flagEmoji(code) {
     return String.fromCodePoint.apply(null, code.toUpperCase().split('').map(function (c) { return 127397 + c.charCodeAt(0); }));
@@ -499,10 +496,10 @@
     return {
       id: p.id, nome: p.nome, capitale: p.capitale, lat: p.lat, lon: p.lon,
       flag: flagEmoji(p.fl), flagFile: 'assets/flags/' + p.fl + '.svg',
-      elemento: p.el, finale: !!p.finale,
+      elemento: p.el,
       geo: p.geo.map(q), chim: p.chim.map(q)
     };
   });
 
-  window.GAME_DATA = { countries: countries, stronzio: STRONZIO.map(q) };
+  window.GAME_DATA = { countries: countries };
 })();

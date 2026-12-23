@@ -10,7 +10,6 @@ window.TESTI = {
   tappaSuccessiva: 'Dove andiamo ora? Occhio al serbatoio!',
 
   geoDomanda: 'Decollati! Siamo sopra {paese} {bandiera}. {domanda}',
-  geoDomandaFinale: 'FINALE! Festival dei fuochi d\'artificio a {paese} {bandiera}! Punti doppi, non sbagliare! {domanda}',
   chimDomanda: 'Siamo atterrati a {paese}! Per il pieno rispondi a questa: {domanda}',
 
   giusta: 'Boom, ci hai preso! 🐧',
@@ -29,9 +28,17 @@ window.TESTI = {
 
   /* Frasi extra non presenti nel tuo elenco (le ho aggiunte per le situazioni che
      altrimenti non avrebbero testo: aiuti e fine carburante). Modificale o cancellale. */
-  sconfittaCuori: 'Cuori finiti! ',
-  sconfittaCarburante: 'Serbatoio vuoto, non arriviamo a nessuna destinazione! ',
-  finaleScelta: 'Ultima tappa: il Festival dei fuochi d\'artificio! Pronti al decollo?',
+  emergenza: 'Serbatoio a secco, atterraggio d\'emergenza! Ahia, ci costa un cuore…',
+  nuovoGiro: 'Giro finito, nuovo giro! Tutte le mete sono di nuovo libere.',
+  cuoreRecuperato: 'Che serie! Hai recuperato un cuore ❤',
+  turbolenza: 'Turbolenza! Ho perso {carburante} ⛽',
+  aurora: 'Un\'aurora boreale! Vento a favore: +{carburante} ⛽',
+  cuoriFiniti: 'Cuori finiti! Ma non è finita: corsa al tempo! Trovami più paesi che puoi!',
+  rushGiusta: ['Esatto! 🐧', 'Centro!', 'Che occhio!', 'Bravissimo!'],
+  rushSbagliata: 'Quello è {paese}, a {km} km.',
+  rushFine: 'Tempo scaduto! {trovati} paesi trovati.',
+  rushSuggerimento: 'Pizzica per zoomare, trascina per spostarti. O usa + e −.',
+  nuovoLook: 'Nuovo look sbloccato: {nome}!',
   aiutoCinquanta:'50/50! Ho tolto due risposte sbagliate.',
   aiutoVento: 'Vento in coda! +{carburante} ⛽ gratis!',
   comboAiuto: 'Combo! Hai guadagnato un aiuto: {aiuto}.'

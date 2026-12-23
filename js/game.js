@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var C = window.CONFIG, T = window.TESTI, DATA = window.GAME_DATA;
+  var C = window.CONFIG, T = window.TESTI, DATA = window.GAME_DATA, WORLD = window.WORLD;
   var COUNTRIES = DATA.countries;
   var BY_ID = {}; COUNTRIES.forEach(function (c) { BY_ID[c.id] = c; });
   var $ = function (id) { return document.getElementById(id); };
@@ -69,6 +69,59 @@
       '<text x="50" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="' + fs + '" fill="#fff" stroke="#101a3a" stroke-width="6" paint-order="stroke" stroke-linejoin="round">' + sym + '</text></svg>';
   }
 
+  // Albero di Natale: 29 posti, uno per paese. Ogni pallina vinta con la chimica va appesa all'albero.
+  // file di posti [y, quanti, passo]: calcolate perché ogni pallina resti dentro la sua falda dell'albero (29 posti)
+  var TREE_ROWS = [[66, 1, 0], [100, 2, 34], [132, 3, 34], [166, 3, 38], [200, 4, 36], [244, 4, 32], [278, 5, 36], [312, 7, 32]];
+  function treeSlots() {
+    var slots = [];
+    TREE_ROWS.forEach(function (r) {
+      for (var k = 0; k < r[1]; k++) slots.push({ x: 150 + (k - (r[1] - 1) / 2) * r[2], y: r[0] });
+    });
+    return slots;
+  }
+  function renderTree() {
+    var slots = treeSlots(), out = '<svg class="tree-svg" viewBox="0 0 300 380" aria-label="Albero di Natale">' +
+      '<rect x="128" y="340" width="44" height="30" rx="4" fill="#7a4f27" stroke="#101a3a" stroke-width="4"/>' +
+      '<polygon points="150,158 10,350 290,350" fill="#2fa36b" stroke="#101a3a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<polygon points="150,88 48,236 252,236" fill="#38b878" stroke="#101a3a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<polygon points="150,26 86,142 214,142" fill="#43c585" stroke="#101a3a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<polygon points="150,2 156,16 171,17 160,27 163,42 150,34 137,42 140,27 129,17 144,16" fill="#ffc43d" stroke="#101a3a" stroke-width="3.5" stroke-linejoin="round"/>';
+    COUNTRIES.forEach(function (c, i) {
+      var p = slots[i]; if (!p) return;
+      if (passport.balls[c.id]) {
+        out += '<g class="tball" data-id="' + c.id + '" style="--i:' + i + '"><svg x="' + (p.x - 16).toFixed(1) + '" y="' + (p.y - 14).toFixed(1) + '" width="32" height="37" ' + ballSVG(c.elemento.s, c.elemento.z).slice(5);
+        out += '</g>';
+      } else out += '<circle class="slot" cx="' + p.x.toFixed(1) + '" cy="' + (p.y + 6).toFixed(1) + '" r="11"/>';
+    });
+    out += '</svg><div class="tree-cap" id="treeCap">Tocca una pallina</div>';
+    $('ppTree').innerHTML = out;
+  }
+
+  function renderWorldTab() {
+    var stats = store.get('rush', {}), grid = $('ppWorld'), found = 0; grid.innerHTML = '';
+    WORLD.forEach(function (w) {
+      var s = stats[w.id], ok = s && s.ok > 0; if (ok) found++;
+      var d = document.createElement('div'); d.className = 'pw' + (ok ? '' : ' lock');
+      d.innerHTML = (ok ? '<img class="fl" loading="lazy" src="assets/flags/' + w.id + '.svg" alt="">' : '<div class="fl">?</div>') +
+        '<div class="st">' + (ok ? '★'.repeat(Math.min(3, s.ok)) : '') + '</div><div>' + (ok ? w.nome : '???') + '</div>';
+      grid.appendChild(d);
+    });
+    return found;
+  }
+
+  var ppTab = 'tree';
+  function setPpTab(tab) {
+    ppTab = tab;
+    $('ppWrap').setAttribute('data-tab', tab);
+    Array.prototype.forEach.call(document.querySelectorAll('#ppTabs .tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    $('ppWrap').scrollTop = 0;
+    var n = ppCounts;
+    $('ppSum').textContent = tab === 'tree' ? '🎄 Palline ' + n.balls + '/' + COUNTRIES.length
+      : tab === 'stamps' ? '🛂 Timbri ' + n.stamps + '/' + COUNTRIES.length
+      : '🌍 Paesi trovati ' + n.found + '/' + WORLD.length + ' (' + Math.round(n.found / WORLD.length * 100) + '%)';
+  }
+  var ppCounts = { balls: 0, stamps: 0, found: 0 };
+
   function renderPassport() {
     var stamps = 0, balls = 0;
     var grid = $('ppGrid'); grid.innerHTML = '';
@@ -83,7 +136,37 @@
       d.innerHTML = stamp + '<div class="pp-name">' + (st ? c.nome : '???') + '</div>' + b;
       grid.appendChild(d);
     });
-    $('ppSum').textContent = '🛂 Timbri ' + stamps + '/' + COUNTRIES.length + '   ·   🎄 Palline ' + balls + '/' + COUNTRIES.length;
+    renderTree();
+    ppCounts = { balls: balls, stamps: stamps, found: renderWorldTab() };
+    setPpTab(ppTab);
+  }
+
+  /* ------------------------------ armadio di Robert ------------------------------ */
+  var clSlot = 'hat', clRobert = null, clReturn = 'menu';
+  function renderCloset() {
+    if (!clRobert) clRobert = Robert.create($('closetRobert'));
+    var look = Robert.outfit(), newOnes = store.get('newLooks', []), grid = $('clGrid'); grid.innerHTML = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#clTabs .tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-slot') === clSlot); });
+    Robert.items[clSlot].forEach(function (it) {
+      var open = isUnlocked(it), b = document.createElement('button');
+      b.className = 'cl-item' + (look[clSlot] === it.id ? ' sel' : '') + (open ? '' : ' lock') + (newOnes.indexOf(clSlot + ':' + it.id) >= 0 ? ' new' : '');
+      var prev = document.createElement('div'); prev.className = 'robert-wrap';
+      var o = Object.assign({}, look); o[clSlot] = it.id; Robert.create(prev, { outfit: o });
+      var txt = document.createElement('div'); txt.innerHTML = '<b>' + it.nome + '</b>' + (open ? '' : '<small>' + reqText(it) + '</small>');
+      b.appendChild(prev); b.appendChild(txt);
+      b.addEventListener('click', function () {
+        if (!open) { Sfx.bad(); vib(30); return; }
+        var o2 = {}; o2[clSlot] = it.id; Robert.setOutfit(o2); Sfx.good(); clRobert.react('jump'); buildHero(); renderCloset();
+      });
+      grid.appendChild(b);
+    });
+    var all = unlockedIds().length, tot = 0; Object.keys(Robert.items).forEach(function (k) { tot += Robert.items[k].length; });
+    $('clSum').textContent = '🎁 Look sbloccati ' + all + '/' + tot;
+  }
+  function openCloset(from) {
+    clReturn = from; renderCloset();
+    goto('closet', function () { clRobert.setMood('happy'); setTimeout(function () { clRobert.setMood('normal'); }, 900); });
+    store.set('newLooks', []);
   }
 
   /* ------------------------------ Robert ------------------------------ */
@@ -117,7 +200,7 @@
     robert = Robert.create($('robert'), { onChar: blip });
     resRobert = Robert.create($('resRobert'), { onChar: blip });
     menuRobert = Robert.create(document.createElement('div'), { onChar: blip, talkTarget: $('heroPlane') });
-    $('menuRecord').textContent = num(store.get('record', 0));
+    $('menuRecord').textContent = num(store.get('record', 0)); $('menuRush').textContent = store.get('rushRecord', 0);
     bindUI();
 
     var urls = COUNTRIES.map(function (c) { return c.flagFile; });
@@ -130,7 +213,7 @@
     Promise.all(jobs).then(function () { return sleep(Math.max(0, 1300 - (Date.now() - t0))); }).then(function () {
       clearInterval(mi); $('loadTxt').textContent = 'Pronti!';
       return sleep(250);
-    }).then(function () { goToMenu(); });
+    }).then(function () { goToMenu(); setTimeout(function () { if (window.Rush) Rush.preload().catch(function () { /* offline: la corsa riproverà */ }); }, 2500); });
   }
 
   function snow(box, n) {
@@ -146,7 +229,8 @@
   function goToMenu() {
     run++; Fx.clear();
     goto('menu', function () {
-      $('menuRecord').textContent = num(store.get('record', 0));
+      $('menuRecord').textContent = num(store.get('record', 0)); $('menuRush').textContent = store.get('rushRecord', 0);
+      buildHero();
       $('menuText').textContent = '';
       menuRobert.say($('menuText'), T.menu, 22);
     });
@@ -157,8 +241,9 @@
 
   function newGame() {
     S = {
-      stage: 0, hearts: C.cuori, fuel: C.carburanteIniziale, score: 0, streak: 0, shownScore: 0,
-      aids: { fifty: 0, radar: 0, vento: 0 }, visited: [], balls: [], stops: 0,
+      stage: 0, giro: 1, hearts: C.cuori, fuel: C.carburanteIniziale, score: 0, streak: 0, shownScore: 0, qTime: C.tempoDomanda,
+      aids: { fifty: 0, radar: 0, vento: 0 }, visited: [], balls: [], stops: 0, lastId: null, newGiro: false, rush: null,
+      lookAtStart: unlockedIds(),
       pos: { lat: -90, lon: 0, nome: 'Polo Sud' }, options: [], dest: null, q: null, over: false, paused: false, timer: null
     };
   }
@@ -167,7 +252,6 @@
     var m = C.moltiplicatore;
     return Math.min(m.max, 1 + m.incremento * Math.floor(streak / m.ogniGiuste));
   }
-  function isFinale() { return S.stage === C.tappe - 1; }
 
   /* ------------------------------ HUD ------------------------------ */
   var HEART = '<svg viewBox="0 0 26 24" class="heart"><path d="M13 22 C-6 9 4 -3 13 5.5 C22 -3 32 9 13 22Z" fill="#ff4d5a" stroke="#101a3a" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="8" cy="8" rx="3" ry="2" fill="#fff" opacity=".6"/></svg>';
@@ -213,8 +297,9 @@
   function renderHud() {
     renderHearts(); renderFuel(); renderCombo(); renderAids();
     $('score').textContent = num(S.shownScore);
-    $('stageNo').textContent = isFinale() ? 'GRAN FINALE' : 'Tappa ' + (S.stage + 1) + '/' + C.tappe;
+    $('stageNo').textContent = stageNoText();
   }
+  function stageNoText() { return 'Meta ' + (S.stage + 1) + (S.giro > 1 ? ' · giro ' + S.giro : ''); }
   function popGain(text) {
     var g = $('gain'); g.textContent = text; g.classList.remove('show'); void g.offsetWidth; g.classList.add('show');
   }
@@ -224,7 +309,7 @@
     clearTimeout(tagTimer);
     tagTimer = setTimeout(function () { t.textContent = stageLabel(); }, ms || 2600);
   }
-  function stageLabel() { return isFinale() ? '🎆 Gran finale' : '📍 ' + S.pos.nome; }
+  function stageLabel() { return '📍 ' + S.pos.nome; }
 
   function setPane(id) {
     ['paneDest', 'paneQ', 'paneNext'].forEach(function (p) { $(p).classList.toggle('on', p === id); });
@@ -251,16 +336,19 @@
     return { c: c, km: km, cost: Math.max(C.consumoMinimo, Math.round(km / C.kmPerCarburante)), bonus: Math.round(km / C.km.perPunto) };
   }
 
-  function chooseOptions() {
-    var finale = isFinale();
-    if (finale) {
-      var fin = COUNTRIES.filter(function (c) { return c.finale; }).map(legInfo);
-      var ok = fin.filter(function (o) { return o.cost <= S.fuel; });
-      return ok.length ? [pick(ok)] : null;
-    }
+  // Mete disponibili in questo giro, dalla più vicina alla più lontana. Quando ne restano meno di 3 comincia un nuovo giro.
+  function buildPool() {
     var seen = S.visited.map(function (v) { return v.id; });
-    var pool = COUNTRIES.filter(function (c) { return !c.finale && seen.indexOf(c.id) < 0; }).map(legInfo).sort(function (a, b) { return a.km - b.km; });
-    if (!pool.length || pool[0].cost > S.fuel) return null;     // nemmeno la più vicina è raggiungibile
+    var pool = COUNTRIES.filter(function (c) { return seen.indexOf(c.id) < 0 && c.id !== S.lastId; });
+    if (pool.length < 3) {
+      S.giro++; S.visited = []; S.newGiro = true; WorldMap.setVisited([]);
+      pool = COUNTRIES.filter(function (c) { return c.id !== S.lastId; });
+    }
+    return pool.map(legInfo).sort(function (a, b) { return a.km - b.km; });
+  }
+
+  function chooseOptions(pool) {
+    if (pool[0].cost > S.fuel) return null;                     // nemmeno la più vicina è raggiungibile
     var n = pool.length, t = Math.floor(n / 3);
     var groups = [pool.slice(0, t), pool.slice(t, 2 * t), pool.slice(2 * t)];
     var opts = groups.map(function (g) { return g[rnd(g.length)]; });
@@ -268,13 +356,25 @@
     return opts;
   }
 
+  // Serbatoio troppo vuoto per qualsiasi meta: atterraggio d'emergenza, costa un cuore.
+  async function emergency(pool) {
+    var my = run;
+    S.hearts--; S.fuel = Math.max(C.carburanteEmergenza, pool[0].cost);
+    renderHearts(S.hearts); renderFuel(); Sfx.bad(); vib([80, 40, 80]);
+    robert.setMood('sad'); robert.react('shake');
+    setPane(null);
+    await robert.say($('bubbleText'), T.emergenza);
+    await sleep(900); if (my !== run) return;
+    if (S.hearts <= 0) loseHearts(); else showChoice();
+  }
+
   async function showChoice() {
     var my = run;
-    S.q = null; S.dest = null; renderAids();
-    $('stageNo').textContent = isFinale() ? 'GRAN FINALE' : 'Tappa ' + (S.stage + 1) + '/' + C.tappe;
+    S.q = null; S.dest = null; S.phase = null; renderAids();
+    $('stageNo').textContent = stageNoText();
     $('stageTag').textContent = stageLabel();
-    var opts = chooseOptions();
-    if (!opts) { return endGame(false, 'carburante'); }
+    var pool = buildPool(), opts = chooseOptions(pool);
+    if (!opts) { return emergency(pool); }
     S.options = opts;
     WorldMap.clearRoute();
     WorldMap.parkPlane(S.pos.lon, S.pos.lat);
@@ -297,10 +397,9 @@
     WorldMap.viewTo(WorldMap.fitPoints(pts, 0.25, 420), 700);
 
     robert.setMood('normal');
-    var line = S.stage === 0 ? T.primaTappa : (isFinale() ? T.finaleScelta : T.tappaSuccessiva);
-    var p = robert.say($('bubbleText'), line);
-    if (isFinale()) selectDest(opts[0].c.id, true);
-    await p;
+    var line = S.stage === 0 ? T.primaTappa : T.tappaSuccessiva;
+    if (S.newGiro) { line = T.nuovoGiro + ' ' + T.tappaSuccessiva; S.newGiro = false; }
+    await robert.say($('bubbleText'), line);
   }
 
   function selectDest(id, silent) {
@@ -322,14 +421,33 @@
     var my = run, o = S.dest; S.phase = 'flying';
     $('btnGo').disabled = true;
     S.fuel = Math.max(0, S.fuel - o.cost); renderFuel();
+    S.qTime = Math.max(C.tempoMinimo, C.tempoDomanda - S.stage);   // il timer cala a ogni meta
     Sfx.takeoff(); vib(25);
     var pts = [WorldMap.project(S.pos.lon, S.pos.lat), WorldMap.project(o.c.lon, o.c.lat)];
     WorldMap.clearMarks();
     WorldMap.viewTo(WorldMap.fitPoints(pts, 0.35, 300), 800);
-    if (isFinale()) Fx.start({ red: true });
     var flight = WorldMap.fly(0, 0.55, 1700);
+    if (Math.random() < C.eventiVolo.probabilita) flightEvent();
     askGeo();
     await flight;
+  }
+
+  // Evento casuale durante il volo: turbolenza (perdi carburante) o aurora boreale (ne guadagni).
+  async function flightEvent() {
+    var my = run; await sleep(650); if (my !== run || !S.q) return;
+    var stage = $('stage');
+    if (rnd(2) === 0) {
+      var lost = Math.min(S.fuel, C.eventiVolo.turbolenza);
+      S.fuel -= lost; renderFuel(); Sfx.turbulence(); vib([80, 40, 80, 40, 80]);
+      stage.classList.remove('turb'); void stage.offsetWidth; stage.classList.add('turb');
+      flashTag('🌩 ' + fmt(T.turbolenza, { carburante: lost }), 3000); popGain('−' + lost + ' ⛽');
+    } else {
+      var gain = Math.min(C.carburanteMax - S.fuel, C.eventiVolo.aurora);
+      S.fuel += gain; renderFuel(); Sfx.aurora();
+      stage.classList.remove('aurora'); void stage.offsetWidth; stage.classList.add('aurora');
+      flashTag('🌌 ' + fmt(T.aurora, { carburante: C.eventiVolo.aurora }), 3000); popGain('+' + gain + ' ⛽');
+    }
+    renderAids();
   }
 
   /* ------------------------------ domande ------------------------------ */
@@ -348,7 +466,6 @@
     setPane(null); renderAids();
     robert.setMood('normal');
     var text = fmt(intro, { paese: c.nome, bandiera: c.flag, domanda: q.q });
-    if (S.q.timedOutPrefix) { text = S.q.timedOutPrefix + text; }
     await robert.say($('bubbleText'), text);
     if (my !== run) return;
     // risposte
@@ -365,25 +482,25 @@
 
   function askGeo() {
     var c = S.dest.c, q = pickQuestion(c.geo, c.id + ':g');
-    return ask(q, isFinale() ? T.geoDomandaFinale : T.geoDomanda, 'geo');
+    return ask(q, T.geoDomanda, 'geo');
   }
   function askChem() {
-    var c = S.dest.c, q = isFinale() ? pickQuestion(DATA.stronzio, 'sr') : pickQuestion(c.chim, c.id + ':c');
+    var c = S.dest.c, q = pickQuestion(c.chim, c.id + ':c');
     return ask(q, T.chimDomanda, 'chim');
   }
 
   /* ------------------------------ timer ------------------------------ */
   function startTimer() {
     stopTimer();
-    var tm = S.timer = { left: C.tempoDomanda, last: performance.now(), raf: 0, lastSec: C.tempoDomanda };
+    var total = S.qTime, tm = S.timer = { left: total, last: performance.now(), raf: 0, lastSec: total };
     var fill = $('timerFill'), numEl = $('timerNum'), box = fill.parentNode;
-    box.classList.remove('hurry'); fill.style.transform = 'scaleX(1)'; numEl.textContent = C.tempoDomanda;
+    box.classList.remove('hurry'); fill.style.transform = 'scaleX(1)'; numEl.textContent = total;
     (function f(now) {
       if (S.timer !== tm) return;
       var dt = Math.min(0.1, (now - tm.last) / 1000); tm.last = now;
       if (!S.paused) tm.left -= dt;
       var left = Math.max(0, tm.left);
-      fill.style.transform = 'scaleX(' + (left / C.tempoDomanda).toFixed(4) + ')';
+      fill.style.transform = 'scaleX(' + (left / total).toFixed(4) + ')';
       var sec = Math.ceil(left);
       if (sec !== tm.lastSec) { tm.lastSec = sec; numEl.textContent = sec; if (sec <= 5 && sec > 0) Sfx.tick(); }
       box.classList.toggle('hurry', left <= 5);
@@ -423,15 +540,23 @@
     }
   }
 
+  // 5 risposte giuste di fila restituiscono un cuore (se ne manca qualcuno)
+  function maybeHeal() {
+    if (S.streak > 0 && S.streak % C.cuoreOgniGiuste === 0 && S.hearts < C.cuori) {
+      S.hearts++; renderHearts(); Sfx.aid(); vib([20, 20, 20]);
+      var h = $('hearts').children[S.hearts - 1]; if (h) { h.classList.add('gain'); }
+      flashTag('❤ ' + T.cuoreRecuperato, 3200);
+    }
+  }
+
   async function resolveGeo(ok, timedOut, tb) {
-    var my = run, q = S.q, fin = isFinale();
+    var my = run, q = S.q;
     var prefix = timedOut ? T.tempoScaduto + ' ' : '';
     if (ok) {
-      var m = mult(S.streak), pts = Math.round((C.puntiGeo + S.dest.bonus + tb) * m * (fin ? C.finalePunti : 1));
+      var m = mult(S.streak), pts = Math.round((C.puntiGeo + S.dest.bonus + tb) * m);
       S.streak++; addScore(pts); renderCombo(true); Sfx.good(); vib(30);
       robert.setMood('happy'); robert.react('jump');
-      maybeGrantAid();
-      if (fin) Fx.burst(window.innerWidth * .5, window.innerHeight * .25, null, 40);
+      maybeGrantAid(); maybeHeal();
       await robert.say($('bubbleText'), T.giusta);
       await sleep(900); if (my !== run) return;
       land();
@@ -439,28 +564,27 @@
       S.streak = 0; S.hearts--; renderCombo(); renderHearts(S.hearts); Sfx.bad(); vib([60, 40, 60]);
       robert.setMood('sad'); robert.react('shake');
       var text = prefix + pick(T.geoSbagliata) + ' ' + fmt(T.geoSbagliataRisposta, { risposta: q.q.a });
-      var p = robert.say($('bubbleText'), text);
-      await p; if (my !== run) return;
+      await robert.say($('bubbleText'), text); if (my !== run) return;
       await showNote(q.q.nota, 'Avanti');
       if (my !== run) return;
-      if (S.hearts <= 0) endGame(false, 'cuori'); else land();
+      if (S.hearts <= 0) loseHearts(); else land();
     }
   }
 
   async function resolveChem(ok, timedOut, tb) {
-    var my = run, q = S.q, fin = isFinale(), c = S.dest.c;
+    var my = run, q = S.q, c = S.dest.c;
     var prefix = timedOut ? T.tempoScaduto + ' ' : '';
     if (ok) {
-      var m = mult(S.streak), pts = Math.round((C.puntiChimica + tb) * m * (fin ? C.finalePunti : 1));
+      var m = mult(S.streak), pts = Math.round((C.puntiChimica + tb) * m);
       S.streak++; addScore(pts); renderCombo(true);
       S.fuel = Math.min(C.carburanteMax, S.fuel + C.pienoChimica); renderFuel();
       Sfx.good(); setTimeout(Sfx.fuel, 350); vib([30, 30, 30]);
       robert.setMood('happy'); robert.react('jump');
-      maybeGrantAid();
-      if (fin) Fx.burst(window.innerWidth * .5, window.innerHeight * .25, null, 40);
+      maybeGrantAid(); maybeHeal();
+      if (q.q.fx === 'sr') { Fx.start({ red: true }); setTimeout(Fx.stop, 2600); }   // stronzio = fuochi rossi
       await robert.say($('bubbleText'), T.giusta + ' ' + fmt(T.chimGiusta, { carburante: C.pienoChimica, punti: num(pts) }));
       if (my !== run) return;
-      S.balls.push(c.id);
+      if (S.balls.indexOf(c.id) < 0) S.balls.push(c.id);
       var fresh = !passport.balls[c.id]; passport.balls[c.id] = true; savePassport();
       WorldMap.setVisited(visitedForMap());
       await sleep(350);
@@ -513,7 +637,7 @@
     $('bubbleText').textContent = '';
     await WorldMap.fly(0.55, 1, 1300); if (my !== run) return;
     Sfx.land(); vib(40);
-    S.pos = { lat: c.lat, lon: c.lon, nome: c.nome };
+    S.pos = { lat: c.lat, lon: c.lon, nome: c.nome }; S.lastId = c.id;
     S.visited.push({ id: c.id }); S.stops++;
     var st = passport.stamps[c.id] || { n: 0 }; st.n++; passport.stamps[c.id] = st; savePassport();
     WorldMap.setVisited(visitedForMap());
@@ -563,49 +687,84 @@
     renderAids();
   }
 
-  /* ------------------------------ dopo una tappa ------------------------------ */
+  /* ------------------------------ dopo una meta ------------------------------ */
   async function afterStop() {
     if (S.over) return;
-    if (isFinale()) { return endGame(true); }
     S.stage++; S.phase = null;
     renderHud();
     showChoice();
   }
 
-  /* ------------------------------ fine partita ------------------------------ */
-  function rankOf(score) {
-    var r = C.gradi[0];
-    C.gradi.forEach(function (g) { if (score >= g.min) r = g; });
-    return r;
+  /* ------------------------------ cuori finiti: corsa al tempo ------------------------------ */
+  async function loseHearts() {
+    if (S.over) return;
+    var my = run; stopTimer(); setPane(null); Sfx.lose();
+    robert.setMood('sad');
+    await sleep(500); if (my !== run) return;
+    var res = null;
+    try { res = await Rush.start(); } catch (e) { res = null; }   // se la mappa non si carica, si passa direttamente al risultato
+    if (my !== run) return;
+    S.rush = res || { found: 0, wrong: 0, score: 0 };
+    S.score += S.rush.score;
+    finishRun(!res);
   }
 
-  async function endGame(win, reason) {
+  /* ------------------------------ look sbloccabili ------------------------------ */
+  function rankIndex(score) { var r = 0; C.gradi.forEach(function (g, i) { if (score >= g.min) r = i; }); return r; }
+  function isUnlocked(item) {
+    var r = item.req; if (!r) return true;
+    var st = store.get('stats', { rank: 0, rush: 0 }), balls = Object.keys(passport.balls).length;
+    return (r.rank === undefined || st.rank >= r.rank) && (r.balls === undefined || balls >= r.balls) && (r.rush === undefined || st.rush >= r.rush);
+  }
+  function reqText(item) {
+    var r = item.req; if (!r) return '';
+    if (r.rank !== undefined) return 'Raggiungi il grado ' + C.gradi[r.rank].nome;
+    if (r.balls !== undefined) return 'Raccogli ' + r.balls + ' palline';
+    return 'Trova ' + r.rush + ' paesi in una corsa';
+  }
+  function unlockedIds() {
+    var out = [];
+    Object.keys(Robert.items).forEach(function (slot) { Robert.items[slot].forEach(function (it) { if (isUnlocked(it)) out.push(slot + ':' + it.id); }); });
+    return out;
+  }
+  function itemName(key) { var p = key.split(':'); return Robert.items[p[0]].filter(function (i) { return i.id === p[1]; })[0].nome; }
+
+  /* ------------------------------ risultato ------------------------------ */
+  function rankOf(score) { return C.gradi[rankIndex(score)]; }
+
+  function finishRun(noRush) {
     if (S.over) return; S.over = true; stopTimer();
     var my = run, record = store.get('record', 0), isNew = S.score > record;
+    var rushRec = store.get('rushRecord', 0), rushNew = S.rush.found > rushRec;
     if (isNew) store.set('record', S.score);
-    var rank = rankOf(S.score);
-    var line = win ? T.vittoria : ((reason === 'cuori' ? T.sconfittaCuori : T.sconfittaCarburante) + T.sconfitta);
-    if (!win) { Sfx.lose(); await sleep(400); } else { Sfx.fanfare(); }
-    if (my !== run) return;
-    var stopsDone = S.stops;
+    if (rushNew) store.set('rushRecord', S.rush.found);
+    var st = store.get('stats', { rank: 0, rush: 0 });
+    st.rank = Math.max(st.rank, rankIndex(S.score)); st.rush = Math.max(st.rush, S.rush.found); store.set('stats', st);
+    var newLooks = unlockedIds().filter(function (k) { return S.lookAtStart.indexOf(k) < 0; });
+    if (newLooks.length) store.set('newLooks', (store.get('newLooks', []).concat(newLooks)));
+    var rank = rankOf(S.score), good = rankIndex(S.score) >= 1;
+    var line = good ? T.vittoria : T.sconfitta;
+    var shown = S.stops, rushFound = S.rush.found;
     goto('result', function () {
       Fx.clear();
-      $('resBanner').textContent = win ? 'Viaggio completato!' : 'Atterraggio forzato';
+      $('resBanner').textContent = 'Giro finito!';
       $('resRank').textContent = rank.nome;
       $('resScore').textContent = num(S.score);
       $('resRecord').textContent = num(Math.max(record, S.score));
-      $('resStops').textContent = stopsDone + '/' + C.tappe;
-      $('resHearts').textContent = '❤ ' + Math.max(0, S.hearts);
+      $('resStops').textContent = shown;
+      $('resHearts').textContent = '🌍 ' + rushFound;
       $('resNew').classList.toggle('on', isNew && S.score > 0);
+      $('resRush').textContent = noRush ? '' : '🌍 Corsa al tempo: ' + rushFound + (rushFound === 1 ? ' paese' : ' paesi') + ', +' + num(S.rush.score) + ' punti' + (rushNew && rushFound > 0 ? ' · nuovo record!' : '');
+      $('resUnlock').textContent = newLooks.length ? '🎁 ' + fmt(T.nuovoLook, { nome: newLooks.map(itemName).join(', ') }) : '';
       var bx = $('resBalls'); bx.innerHTML = '';
-      S.balls.forEach(function (id, i) {
+      S.balls.slice(0, 12).forEach(function (id, i) {
         var c = BY_ID[id], d = document.createElement('div'); d.className = 'pp-ball'; d.style.setProperty('--i', i);
         d.innerHTML = ballSVG(c.elemento.s, c.elemento.z); bx.appendChild(d);
       });
-      resRobert.setMood(win ? 'happy' : 'sad');
+      resRobert.setMood(good ? 'happy' : 'sad');
       $('resText').textContent = '';
       resRobert.say($('resText'), line, 16);
-      if (win) { Fx.start({ red: false }); setTimeout(Fx.stop, 5200); }
+      if (isNew && S.score > 0) { Sfx.fanfare(); Fx.start({ red: false }); setTimeout(Fx.stop, 5200); }
     });
   }
 
@@ -631,7 +790,7 @@
     document.addEventListener('dblclick', function (e) { e.preventDefault(); });
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('touchmove', function (e) {
-      if (!(e.target.closest && e.target.closest('.pp-grid-wrap, .note'))) e.preventDefault();
+      if (!(e.target.closest && e.target.closest('.pp-grid-wrap, .note, .closet-grid'))) e.preventDefault();
     }, { passive: false });
     document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.q && S.q.active) pause(true); });
 
@@ -649,10 +808,27 @@
     $('btnAgain').addEventListener('click', startGame);
     $('btnResPassport').addEventListener('click', function () { openPassport('result'); });
     $('btnResMenu').addEventListener('click', goToMenu);
+    $('btnCloset').addEventListener('click', function () { openCloset('menu'); });
+    $('btnResCloset').addEventListener('click', function () { openCloset('result'); });
+    $('btnClBack').addEventListener('click', function () { if (clReturn === 'result') goto('result'); else goToMenu(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#clTabs .tab'), function (b) {
+      b.addEventListener('click', function () { clSlot = b.getAttribute('data-slot'); renderCloset(); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#ppTabs .tab'), function (b) {
+      b.addEventListener('click', function () { setPpTab(b.getAttribute('data-tab')); });
+    });
+    $('ppTree').addEventListener('click', function (e) {
+      var g = e.target.closest && e.target.closest('.tball'); if (!g) return;
+      var c = BY_ID[g.getAttribute('data-id')];
+      Array.prototype.forEach.call(document.querySelectorAll('.tball'), function (x) { x.classList.remove('sel'); });
+      g.classList.add('sel'); Sfx.ball();
+      $('treeCap').textContent = c.elemento.nome + ' (' + c.elemento.s + ') · ' + c.nome;
+    });
   }
 
   /* per i test automatici */
-  window.RobertGame = { state: function () { return S; }, config: C, data: DATA };
+  window.GameUI = { goto: goto, store: store, num: num, fmt: fmt, rnd: rnd, pick: pick, shuffle: shuffle, sleep: sleep, vib: vib };
+  window.RobertGame = { state: function () { return S; }, config: C, data: DATA, loseHearts: function () { S.hearts = 0; renderHearts(0); loseHearts(); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

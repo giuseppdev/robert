@@ -4,7 +4,7 @@
    ========================================================================== */
 (function () {
   'use strict';
-  var ctx = null, master = null, musicBus = null, started = false, musicTimer = null;
+  var ctx = null, master = null, musicBus = null, started = false, musicTimer = null, mood = 'calm', panic = 0;
 
   function ensure() {
     if (ctx) return ctx;
@@ -74,21 +74,50 @@
     lose: function () { var t = now(); [0, -2, -4, -7].forEach(function (s, i) { tone(N(s), t + i * 0.22, 0.4, 'triangle', 0.18); }); },
 
     // Musica di sottofondo: breve giro di accordi in loop, volutamente discreta.
+    // Due atmosfere: 'calm' (avventura) e 'tense' (corsa al tempo: più veloce, in minore, con un battito sul basso).
+    setMood: function (m) { mood = m; if (musicBus && ctx) musicBus.gain.setTargetAtTime(m === 'tense' ? 0.8 : 0.5, ctx.currentTime, 0.2); },
+    // intensità extra negli ultimi secondi della corsa (0-1): accelera ancora la musica
+    setPanic: function (v) { panic = v; },
+
     startMusic: function () {
       if (!ctx || musicTimer) return;
-      var step = 0, nextTime = ctx.currentTime + 0.1, tempo = 0.26; // durata di un ottavo
-      var chords = [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]];       // Do, Sol, La-, Fa (approx.)
-      var melody = [12, 16, 19, 16, 14, 11, 7, 11, 12, 9, 12, 16, 14, 12, 11, 7];
+      var step = 0, nextTime = ctx.currentTime + 0.1;
+      var calm = { dur: 0.26, chords: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]], melody: [12, 16, 19, 16, 14, 11, 7, 11, 12, 9, 12, 16, 14, 12, 11, 7] };
+      // La minore, Fa, Re minore, Mi: giro che "chiede" di tornare all'inizio
+      var tense = { dur: 0.17, chords: [[-3, 0, 4], [-7, -3, 0], [-10, -7, -3], [-8, -4, -1]], melody: [9, 12, 16, 12, 9, 12, 17, 12, 14, 17, 21, 17, 16, 14, 11, 8] };
       musicTimer = setInterval(function () {
+        var P = mood === 'tense' ? tense : calm;
         while (nextTime < ctx.currentTime + 0.35) {
-          var bar = Math.floor(step / 8) % 4, s = step % 8, ch = chords[bar];
-          tone(N(ch[s % 3] + 12), nextTime, 0.22, 'triangle', 0.07, null, musicBus);
-          if (s === 0 || s === 4) tone(N(ch[0] - 12), nextTime, 0.5, 'sine', 0.12, null, musicBus);
-          if (s % 2 === 0) tone(N(melody[(step / 2) % 16] + 12), nextTime, 0.3, 'sine', 0.06, null, musicBus);
-          nextTime += tempo; step++;
+          var bar = Math.floor(step / 8) % 4, s = step % 8, ch = P.chords[bar];
+          var dur = P.dur * (1 - 0.3 * panic);
+          if (mood === 'tense') {
+            tone(N(ch[s % 3] + 12), nextTime, 0.14, 'square', 0.035, null, musicBus);
+            if (s % 4 === 0) { tone(75, nextTime, 0.22, 'sine', 0.32, 40, musicBus); }          // battito
+            if (s % 4 === 1 && panic > 0) { tone(70, nextTime, 0.16, 'sine', 0.2, 40, musicBus); }
+            if (s % 2 === 0) tone(N(ch[0] - 12), nextTime, 0.3, 'sawtooth', 0.045, null, musicBus);
+            if (s % 2 === 1) tone(N(P.melody[(step) % 16] + 12), nextTime, 0.13, 'triangle', 0.06, null, musicBus);
+          } else {
+            tone(N(ch[s % 3] + 12), nextTime, 0.22, 'triangle', 0.07, null, musicBus);
+            if (s === 0 || s === 4) tone(N(ch[0] - 12), nextTime, 0.5, 'sine', 0.12, null, musicBus);
+            if (s % 2 === 0) tone(N(P.melody[(step / 2) % 16] + 12), nextTime, 0.3, 'sine', 0.06, null, musicBus);
+          }
+          nextTime += dur; step++;
         }
-      }, 120);
-    }
+      }, 100);
+    },
+
+    /* ---- suoni della corsa al tempo ---- */
+    // risposta giusta: il tono sale con la combo
+    rushGood: function (streak) {
+      var t = now(), up = Math.min(streak, 10) * 1.2;
+      tone(N(7 + up + 12), t, 0.12, 'triangle', 0.2); tone(N(12 + up + 12), t + 0.07, 0.2, 'triangle', 0.2);
+    },
+    rushBad: function () { var t = now(); tone(180, t, 0.3, 'sawtooth', 0.18, 70); noise(t, 0.2, 800, 200, 0.2, 1); },
+    rushStart: function () { var t = now(); [0, 0.5, 1.0].forEach(function (d, i) { tone(i < 2 ? 440 : 880, t + d, 0.22, 'square', 0.12); }); },
+    rushEnd: function () { var t = now(); noise(t, 0.6, 2000, 150, 0.25, 0.8); [12, 7, 3, 0].forEach(function (s, i) { tone(N(s), t + i * 0.18, 0.4, 'sawtooth', 0.12); }); },
+    wow: function () { var t = now(); noise(t, 0.5, 400, 3000, 0.22, 0.7); [0, 5, 9, 12].forEach(function (s, i) { tone(N(s + 12), t + 0.2 + i * 0.07, 0.3, 'triangle', 0.14); }); },
+    turbulence: function () { var t = now(); for (var i = 0; i < 6; i++) { noise(t + i * 0.12, 0.14, 300 + Math.random() * 300, 120, 0.3, 1.2); } tone(70, t, 0.7, 'sawtooth', 0.12, 50); },
+    aurora: function () { var t = now(); [0, 4, 7, 11, 14, 19].forEach(function (s, i) { tone(N(s + 12), t + i * 0.14, 0.9, 'sine', 0.1); }); }
   };
 
   window.Sfx = Sfx;

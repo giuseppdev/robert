@@ -59,6 +59,23 @@
       '<path d="M141 172 L165 168 M144 186 L168 183" stroke="#fff" stroke-width="7"/>';
     return out;
   }
+  // Cappellino di Natale in altri colori. left/right: colore della metà sinistra/destra (se right manca, un solo colore);
+  // heart: cuore al centro, anche lui metà sinistra e metà destra, con un bordo bianco per staccarlo dal cappello.
+  function santa(left, right, heart) {
+    var body = 'M34 50 C34 10 74 -4 112 6 C146 14 166 30 174 56 L34 56 Z';
+    var out = '<g class="rb-hat" transform="rotate(-7 100 40)"><defs><clipPath id="rbHatR"><rect x="104" y="-20" width="120" height="90"/></clipPath><clipPath id="rbHeartR"><rect x="102" y="0" width="40" height="60"/></clipPath></defs>' +
+      '<path d="' + body + '" fill="' + left + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>';
+    if (right) out += '<path d="' + body + '" fill="' + right + '" clip-path="url(#rbHatR)"/><path d="' + body + '" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>';
+    out += '<path d="M60 24 Q76 12 96 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/>';
+    if (heart) {
+      var hp = 'M103 47 C73 35 75 10 93 11 C99 11 102 15 103 19 C104 15 107 11 113 11 C131 10 133 35 103 47 Z';
+      out += '<path d="' + hp + '" fill="#8fb8ff"/><path d="' + hp + '" fill="#e0648b" clip-path="url(#rbHeartR)"/>' +
+        '<path d="' + hp + '" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>';
+    }
+    return out + '<rect x="26" y="44" width="156" height="24" rx="12" fill="#fff" stroke="' + INK + '" stroke-width="5"/>' +
+      '<circle cx="176" cy="54" r="15" fill="#fff" stroke="' + INK + '" stroke-width="5" class="rb-pom"/></g>';
+  }
+  var BURGUNDY = '#8c1c3f', BLU = '#2f6fe0';
   var PARTS = {
     hat: {
       natale: '<g class="rb-hat" transform="rotate(-7 100 40)">' +
@@ -66,6 +83,9 @@
         '<path d="M60 24 Q76 12 96 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>' +
         '<rect x="26" y="44" width="156" height="24" rx="12" fill="#fff" stroke="' + INK + '" stroke-width="5"/>' +
         '<circle cx="176" cy="54" r="15" fill="#fff" stroke="' + INK + '" stroke-width="5" class="rb-pom"/></g>',
+      burgundy: santa(BURGUNDY),
+      blu: santa(BLU),
+      blurgundy: santa(BLU, BURGUNDY, true),
       casco: '<g class="rb-hat" transform="rotate(-4 100 40)">' +
         '<path d="M28 90 C20 22 62 -8 100 -8 C138 -8 180 22 172 90 C168 98 156 96 154 86 C152 52 130 34 100 34 C70 34 48 52 46 86 C44 96 32 98 28 90 Z" fill="#a8743c" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
         '<path d="M96 -6 L96 34 M104 -6 L104 34" stroke="#7a4f27" stroke-width="6"/>' +
@@ -96,10 +116,13 @@
   };
 
   // Catalogo dei look. "req" dice come si sblocca (valutato in game.js):
-  //   rank = grado raggiunto (0 Allievo, 1 Pilota, 2 Capitano, 3 Comandante), balls = palline nel passaporto, rush = paesi trovati in una corsa
+  //   rank = grado raggiunto (0 Allievo, 1 Pilota, 2 Capitano, 3 Comandante), tubes = provette nel passaporto, all = servono altri look, rush = paesi trovati in una corsa
   var ITEMS = {
     hat: [
       { id: 'natale', nome: 'Cappellino di Natale', req: null },
+      { id: 'burgundy', nome: 'Cappellino Burgundy', req: { tubes: 10 } },
+      { id: 'blu', nome: 'Cappellino Blu', req: { rush: 15 } },
+      { id: 'blurgundy', nome: 'Cappellino Blurgundy', req: { all: ['burgundy', 'blu'] } },
       { id: 'casco', nome: 'Casco da aviatore', req: { rank: 1 } },
       { id: 'corona', nome: 'Corona del Comandante', req: { rank: 3 } },
       { id: 'nessuno', nome: 'Nessun cappello', req: null }
@@ -111,8 +134,8 @@
     ],
     neck: [
       { id: 'nessuno', nome: 'Niente', req: null },
-      { id: 'sciarpa', nome: 'Sciarpa a righe', req: { balls: 5 } },
-      { id: 'fiocco', nome: 'Papillon', req: { balls: 15 } }
+      { id: 'sciarpa', nome: 'Sciarpa a righe', req: { tubes: 5 } },
+      { id: 'fiocco', nome: 'Papillon', req: { tubes: 20 } }
     ]
   };
 

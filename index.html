@@ -7,6 +7,13 @@
 <meta name="format-detection" content="telephone=no">
 <title>Il giro del mondo di Robert</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E">
+<script>
+  // Layout largo (iPad in orizzontale, desktop): scelto dalla dimensione reale della finestra, così segue anche Split View e Slide Over.
+  (function () {
+    function wide() { var w = window.innerWidth, h = window.innerHeight; document.documentElement.classList.toggle('wide', w >= 900 && w / h >= 1.15); }
+    wide(); window.addEventListener('resize', wide); window.addEventListener('orientationchange', wide);
+  })();
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -119,12 +126,12 @@
       <div class="pp-sum" id="ppSum"></div>
     </div>
     <div class="tabs" id="ppTabs">
-      <button class="tab on" data-tab="tree">🎄 Albero</button>
+      <button class="tab on" data-tab="table">🧪 Tavola</button>
       <button class="tab" data-tab="stamps">🛂 Timbri</button>
       <button class="tab" data-tab="world">🌍 Mappa</button>
     </div>
     <div class="pp-grid-wrap" id="ppWrap">
-      <div id="ppTree" class="pp-panel"></div>
+      <div id="ppTable" class="pp-panel"></div>
       <div class="pp-grid pp-panel" id="ppGrid"></div>
       <div class="pp-grid pp-world pp-panel" id="ppWorld"></div>
     </div>
@@ -204,7 +211,7 @@
     </div>
   </section>
 
-  <!-- sipario tra le schermate, fuochi d'artificio, premio pallina -->
+  <!-- sipario tra le schermate, fuochi d'artificio, premio provetta -->
   <div id="wipe"></div>
   <canvas id="fx"></canvas>
   <div id="ballOv" class="ball-ov"></div>
@@ -212,7 +219,8 @@
 
 <script src="data/config.js"></script>
 <script src="data/testi.js"></script>
-<script src="data/countries.js"></script>
+<script src="data/elementi.js"></script>
+  <script src="data/countries.js"></script>
 <script src="data/world.js"></script>
 <script src="data/map.js"></script>
 <script src="js/audio.js"></script>

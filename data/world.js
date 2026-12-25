@@ -38,7 +38,7 @@
     ['pk', 'Pakistan', 2, 'as', 'Pakistan'], ['bd', 'Bangladesh', 2, 'as', 'Bangladesh'], ['lk', 'Sri Lanka', 2, 'as', 'Sri Lanka'],
     ['np', 'Nepal', 2, 'as', 'Nepal'], ['bt', 'Bhutan', 3, 'as', 'Bhutan'], ['mm', 'Birmania', 3, 'as', 'Myanmar'],
     ['th', 'Thailandia', 2, 'as', 'Thailand'], ['vn', 'Vietnam', 2, 'as', 'Vietnam'], ['la', 'Laos', 3, 'as', 'Laos'],
-    ['kh', 'Cambogia', 3, 'as', 'Cambodia'], ['my', 'Malaysia', 2, 'as', 'Malaysia'], ['sg', 'Singapore', 3, 'as', 'Singapore'],
+    ['kh', 'Cambogia', 3, 'as', 'Cambodia'], ['my', 'Malesia', 2, 'as', 'Malaysia'], ['sg', 'Singapore', 3, 'as', 'Singapore'],
     ['id', 'Indonesia', 1, 'as', 'Indonesia'], ['ph', 'Filippine', 2, 'as', 'Philippines'], ['ir', 'Iran', 1, 'as', 'Iran'],
     ['iq', 'Iraq', 2, 'as', 'Iraq'], ['sa', 'Arabia Saudita', 1, 'as', 'Saudi Arabia'], ['ye', 'Yemen', 3, 'as', 'Yemen'],
     ['om', 'Oman', 3, 'as', 'Oman'], ['ae', 'Emirati Arabi Uniti', 2, 'as', 'United Arab Emirates'], ['qa', 'Qatar', 3, 'as', 'Qatar'],

@@ -27,7 +27,10 @@ const NAMES = {
   India: 'in', Australia: 'au', Chile: 'cl', Brazil: 'br', Egypt: 'eg', Mexico: 'mx',
   Canada: 'ca', 'United States of America': 'us', Mozambique: 'mz', 'South Africa': 'za',
   Turkey: 'tr', Morocco: 'ma', 'Dem. Rep. Congo': 'cd', Indonesia: 'id', Argentina: 'ar',
-  'United Kingdom': 'gb', Ukraine: 'ua'
+  'United Kingdom': 'gb', Ukraine: 'ua',
+  Greece: 'gr', Iceland: 'is', 'South Korea': 'kr', Israel: 'il', Romania: 'ro', Bolivia: 'bo', Peru: 'pe',
+  Colombia: 'co', Czechia: 'cz', Kazakhstan: 'kz', Austria: 'at', 'New Zealand': 'nz', Portugal: 'pt',
+  Belgium: 'be', Switzerland: 'ch', Jordan: 'jo', Hungary: 'hu', Ghana: 'gh', Cuba: 'cu', Malaysia: 'my', Iran: 'ir'
 };
 
 const features = topojson.feature(world, world.objects.countries).features;

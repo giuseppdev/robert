@@ -52,49 +52,89 @@
   }
 
   /* ------------------------------ passaporto ------------------------------ */
-  var passport = store.get('passport', { stamps: {}, balls: {} });
+  var passport = store.get('passport', { stamps: {}, tubes: {} });
+  // Le vecchie palline (una per paese) diventano provette dello stesso elemento.
+  var LEGACY_BALLS = { it: 'Tc', fr: 'Fr', de: 'Ge', pl: 'Po', ru: 'Ru', se: 'Y', es: 'W', no: 'Th', dk: 'Hf', fi: 'Gd', jp: 'Nh', cn: 'K', in: 'Zn', au: 'Li', cl: 'Cu', br: 'Nb', eg: 'Na', mx: 'V', ca: 'Ni', us: 'Am', mz: 'C', za: 'Pt', tr: 'B', ma: 'P', cd: 'Co', id: 'S', ar: 'Ag', gb: 'Sr', ua: 'Sr' };
+  if (!passport.tubes) {
+    passport.tubes = {};
+    Object.keys(passport.balls || {}).forEach(function (id) { var sy = LEGACY_BALLS[id]; if (sy) passport.tubes[sy] = (passport.tubes[sy] || 0) + 1; });
+    delete passport.balls; store.set('passport', passport);
+  }
+  var ELEM = window.ELEMENTI;
+  function tubeCount() { return Object.keys(passport.tubes).length; }
   function savePassport() { store.set('passport', passport); }
 
   var ballUid = 0;
-  function ballSVG(sym, z) {
-    var u = 'bl' + (++ballUid), h = hueOf(z), fs = sym.length > 1 ? 34 : 42;
-    return '<svg viewBox="0 0 100 116" aria-hidden="true"><defs><radialGradient id="' + u + '" cx=".35" cy=".3" r=".85">' +
-      '<stop offset="0" stop-color="hsl(' + h + ' 95% 80%)"/><stop offset=".55" stop-color="hsl(' + h + ' 80% 52%)"/><stop offset="1" stop-color="hsl(' + h + ' 75% 30%)"/></radialGradient></defs>' +
-      '<path d="M50 14 V3" stroke="#101a3a" stroke-width="4" stroke-linecap="round"/>' +
-      '<rect x="38" y="12" width="24" height="15" rx="4" fill="#ffc43d" stroke="#101a3a" stroke-width="4"/>' +
-      '<circle cx="50" cy="70" r="44" fill="url(#' + u + ')" stroke="#101a3a" stroke-width="5"/>' +
-      '<path d="M18 68 Q50 54 82 68" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>' +
-      '<ellipse cx="34" cy="48" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-35 34 48)"/>' +
-      '<text x="50" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#fff" stroke="#101a3a" stroke-width="3" paint-order="stroke">' + z + '</text>' +
-      '<text x="50" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="' + fs + '" fill="#fff" stroke="#101a3a" stroke-width="6" paint-order="stroke" stroke-linejoin="round">' + sym + '</text></svg>';
+  var FAMCOL = { alk: ['#ffa8a8', '#e5484d'], ear: ['#ffd29a', '#f08c00'], trn: ['#a9c8ff', '#3b6fe0'], pst: ['#8fe8dc', '#14a39a'], mtl: ['#c4f28f', '#6bbf2f'],
+    nmt: ['#fff39a', '#e6c619'], hal: ['#ffc2e6', '#e0489f'], nob: ['#d9c6ff', '#8f5ce0'], lan: ['#a6ecff', '#1ea7d8'], act: ['#f6baff', '#c026d3'] };
+  var GOLD = ['#fff2a6', '#f2a900'];
+  // Una provetta di vetro con il liquido del colore della famiglia. o: { fam, gold, empty, label:false }
+  function tubeSVG(sym, z, o) {
+    o = o || {};
+    var u = 'tb' + (++ballUid), c = o.gold ? GOLD : (FAMCOL[o.fam] || FAMCOL.trn), body = 'M17 14 V84 a15 15 0 0 0 30 0 V14';
+    var x = '<svg viewBox="0 0 64 108" class="tube' + (o.gold ? ' gold' : '') + '" aria-hidden="true"><defs>' +
+      '<linearGradient id="g' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient>' +
+      '<clipPath id="c' + u + '"><path d="' + body + ' Z"/></clipPath></defs>' +
+      '<path d="' + body + ' Z" fill="rgba(255,255,255,.3)"/>';
+    if (!o.empty) {
+      x += '<g clip-path="url(#c' + u + ')"><rect x="10" y="42" width="44" height="70" fill="url(#g' + u + ')"/>' +
+        '<path d="M10 42 q5 -6 11 0 t11 0 t11 0 t11 0 V50 H10 Z" fill="' + c[0] + '"/>' +
+        '<circle cx="26" cy="74" r="3" fill="#fff" opacity=".6"/><circle cx="38" cy="62" r="2.2" fill="#fff" opacity=".6"/><circle cx="34" cy="90" r="2.6" fill="#fff" opacity=".5"/></g>';
+    }
+    x += '<path d="' + body + '" fill="none" stroke="#101a3a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="11" y="6" width="42" height="9" rx="4.5" fill="#e9f6ff" stroke="#101a3a" stroke-width="4"/>' +
+      '<path d="M23 24 V70" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>';
+    if (o.label !== false) {
+      x += '<rect x="19" y="56" width="26" height="25" rx="5" fill="#fff7e0" stroke="#101a3a" stroke-width="2.5"/>' +
+        '<text x="32" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="' + (sym.length > 1 ? 13 : 15) + '" fill="#101a3a">' + sym + '</text>' +
+        '<text x="32" y="78.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="6.5" fill="#6b5b3a">' + z + '</text>';
+    }
+    if (o.gold) x += '<path d="M8 28 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M54 46 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#ffe27a" stroke="#101a3a" stroke-width="1.4" stroke-linejoin="round"/>';
+    return x + '</svg>';
   }
+  function tubeOf(sym, extra) { var e = ELEM.bySym[sym]; return tubeSVG(sym, e.z, Object.assign({ fam: e.fam, gold: sym === 'Sr' }, extra || {})); }
 
-  // Albero di Natale: 29 posti, uno per paese. Ogni pallina vinta con la chimica va appesa all'albero.
-  // file di posti [y, quanti, passo]: calcolate perché ogni pallina resti dentro la sua falda dell'albero (29 posti)
-  var TREE_ROWS = [[66, 1, 0], [100, 2, 34], [132, 3, 34], [166, 3, 38], [200, 4, 36], [244, 4, 32], [278, 5, 36], [312, 7, 32]];
-  function treeSlots() {
-    var slots = [];
-    TREE_ROWS.forEach(function (r) {
-      for (var k = 0; k < r[1]; k++) slots.push({ x: 150 + (k - (r[1] - 1) / 2) * r[2], y: r[0] });
-    });
-    return slots;
+  // Tavola periodica: ogni elemento è una cella. Grigia = non ancora nel gioco, tratteggiata = nel gioco ma non trovata,
+  // colorata con la provetta = trovata. Lo stronzio è dorato, con la stella e l'aura.
+  var availEl = {};
+  COUNTRIES.forEach(function (c) { c.chim.forEach(function (q) { availEl[q.el] = (availEl[q.el] || 0) + 1; }); });
+  var ptZoom = 1, ptSel = null, ptRO = null;
+  function ptFit() {
+    var sc = $('ptScroll'); if (!sc) return 20;
+    var w = (sc.clientWidth || 340) - 8 - 34, fit = Math.floor(w / 18);
+    // in orizzontale (iPad) conta anche l'altezza: la tavola deve stare intera senza scorrere
+    if (document.documentElement.classList.contains('wide') && sc.clientHeight > 150) fit = Math.min(fit, Math.floor((sc.clientHeight - 56 - 24) / 12.1));
+    return Math.max(14, Math.min(72, fit));
   }
-  function renderTree() {
-    var slots = treeSlots(), out = '<svg class="tree-svg" viewBox="0 0 300 380" aria-label="Albero di Natale">' +
-      '<rect x="128" y="340" width="44" height="30" rx="4" fill="#7a4f27" stroke="#101a3a" stroke-width="4"/>' +
-      '<polygon points="150,158 10,350 290,350" fill="#2fa36b" stroke="#101a3a" stroke-width="5" stroke-linejoin="round"/>' +
-      '<polygon points="150,88 48,236 252,236" fill="#38b878" stroke="#101a3a" stroke-width="5" stroke-linejoin="round"/>' +
-      '<polygon points="150,26 86,142 214,142" fill="#43c585" stroke="#101a3a" stroke-width="5" stroke-linejoin="round"/>' +
-      '<polygon points="150,2 156,16 171,17 160,27 163,42 150,34 137,42 140,27 129,17 144,16" fill="#ffc43d" stroke="#101a3a" stroke-width="3.5" stroke-linejoin="round"/>';
-    COUNTRIES.forEach(function (c, i) {
-      var p = slots[i]; if (!p) return;
-      if (passport.balls[c.id]) {
-        out += '<g class="tball" data-id="' + c.id + '" style="--i:' + i + '"><svg x="' + (p.x - 16).toFixed(1) + '" y="' + (p.y - 14).toFixed(1) + '" width="32" height="37" ' + ballSVG(c.elemento.s, c.elemento.z).slice(5);
-        out += '</g>';
-      } else out += '<circle class="slot" cx="' + p.x.toFixed(1) + '" cy="' + (p.y + 6).toFixed(1) + '" r="11"/>';
+  function ptApply() {
+    var sc = $('ptScroll'); if (!sc) return;
+    var cell = Math.round(ptFit() * ptZoom);
+    sc.style.setProperty('--cell', cell + 'px');
+  }
+  function renderTable() {
+    var h = '<div class="pt-wrap"><div class="pt-tools"><button id="ptMinus" class="rc-btn" aria-label="Riduci">−</button><button id="ptFit" class="rc-btn" aria-label="Adatta">⤢</button><button id="ptPlus" class="rc-btn" aria-label="Ingrandisci">+</button></div>' +
+      '<div class="pt-scroll" id="ptScroll"><div class="pt-grid">';
+    ELEM.list.forEach(function (e) {
+      var st = passport.tubes[e.s] ? 'on' : (availEl[e.s] ? 'avail' : 'lock'), sr = e.s === 'Sr' ? ' sr' : '';
+      h += '<button class="pt-cell fam-' + e.fam + ' ' + st + sr + '" data-s="' + e.s + '" style="grid-row:' + e.r + ';grid-column:' + e.c + '" aria-label="' + e.nome + '">' +
+        (st === 'lock' ? '' : tubeOf(e.s, { label: false, empty: st === 'avail' })) + '<i class="z">' + e.z + '</i><b class="s">' + e.s + '</b>' + (sr ? '<em class="star">★</em>' : '') + '</button>';
     });
-    out += '</svg><div class="tree-cap" id="treeCap">Tocca una pallina</div>';
-    $('ppTree').innerHTML = out;
+    h += '<div class="pt-mark" style="grid-row:6;grid-column:3">57–71</div><div class="pt-mark" style="grid-row:7;grid-column:3">89–103</div></div></div>' +
+      '<div class="pt-detail" id="ptDetail"></div></div>';
+    $('ppTable').innerHTML = h;
+    ptApply(); ptShow(ptSel);
+    // la misura delle celle si ricalcola quando il pannello compare o cambia dimensione (rotazione, Split View)
+    if (window.ResizeObserver) { if (ptRO) ptRO.disconnect(); ptRO = new ResizeObserver(function () { ptApply(); }); ptRO.observe($('ptScroll')); }
+  }
+  function ptShow(sym) {
+    var box = $('ptDetail'); if (!box) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-cell'), function (x) { x.classList.toggle('sel', x.getAttribute('data-s') === sym); });
+    if (!sym) { box.innerHTML = '<div class="pt-hint">Tocca un elemento. Quelli grigi arriveranno con i prossimi aggiornamenti.</div>'; return; }
+    var e = ELEM.bySym[sym], n = passport.tubes[sym] || 0, avail = availEl[sym] || 0, sr = sym === 'Sr';
+    var status = n ? 'Trovato · risposte giuste: ' + n : avail ? 'Nel gioco: ' + avail + ' domande ti aspettano' : 'Non ancora nel gioco';
+    box.innerHTML = '<div class="pt-big' + (sr ? ' sr' : '') + (n ? '' : ' dim') + '">' + (avail ? tubeOf(sym, { empty: !n }) : tubeSVG(sym, e.z, { empty: true, fam: 'nob' })) + '</div>' +
+      '<div class="pt-info"><h3>' + e.nome + ' <small>' + e.s + ' · ' + e.z + '</small></h3><p>' + ELEM.famiglie[e.fam] + '</p><p class="pt-st">' + status + '</p>' +
+      (sr ? '<p class="pt-sr">★ L\'elemento speciale di Robert</p>' : '') + '</div>';
   }
 
   function renderWorldTab() {
@@ -109,35 +149,32 @@
     return found;
   }
 
-  var ppTab = 'tree';
+  var ppTab = 'table', ppCounts = { tubes: 0, stamps: 0, found: 0 };
   function setPpTab(tab) {
     ppTab = tab;
     $('ppWrap').setAttribute('data-tab', tab);
     Array.prototype.forEach.call(document.querySelectorAll('#ppTabs .tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
     $('ppWrap').scrollTop = 0;
     var n = ppCounts;
-    $('ppSum').textContent = tab === 'tree' ? '🎄 Palline ' + n.balls + '/' + COUNTRIES.length
+    $('ppSum').textContent = tab === 'table' ? '🧪 Provette ' + n.tubes + '/' + Object.keys(availEl).length + ' · nel gioco ' + Object.keys(availEl).length + '/118'
       : tab === 'stamps' ? '🛂 Timbri ' + n.stamps + '/' + COUNTRIES.length
       : '🌍 Paesi trovati ' + n.found + '/' + WORLD.length + ' (' + Math.round(n.found / WORLD.length * 100) + '%)';
+    if (tab === 'table') ptApply();
   }
-  var ppCounts = { balls: 0, stamps: 0, found: 0 };
 
   function renderPassport() {
-    var stamps = 0, balls = 0;
-    var grid = $('ppGrid'); grid.innerHTML = '';
+    var stamps = 0, grid = $('ppGrid'); grid.innerHTML = '';
     COUNTRIES.forEach(function (c, i) {
-      var st = passport.stamps[c.id], ball = passport.balls[c.id];
-      if (st) stamps++; if (ball) balls++;
+      var st = passport.stamps[c.id]; if (st) stamps++;
       var d = document.createElement('div'); d.className = 'pp-slot';
       var stamp = st
         ? '<div class="pp-stamp" style="--r:' + (((i * 53) % 21) - 10) + 'deg"><img src="' + c.flagFile + '" alt=""><span class="cnt">×' + st.n + '</span></div>'
         : '<div class="pp-stamp locked"><span>?</span></div>';
-      var b = ball ? '<div class="pp-ball">' + ballSVG(c.elemento.s, c.elemento.z) + '</div>' : '<div class="pp-ball empty">' + ballSVG('?', 0) + '</div>';
-      d.innerHTML = stamp + '<div class="pp-name">' + (st ? c.nome : '???') + '</div>' + b;
+      d.innerHTML = stamp + '<div class="pp-name">' + (st ? c.nome : '???') + '</div>';
       grid.appendChild(d);
     });
-    renderTree();
-    ppCounts = { balls: balls, stamps: stamps, found: renderWorldTab() };
+    ppCounts = { tubes: tubeCount(), stamps: stamps, found: renderWorldTab() };
+    renderTable();
     setPpTab(ppTab);
   }
 
@@ -206,7 +243,7 @@
     var urls = COUNTRIES.map(function (c) { return c.flagFile; });
     var done = 0, total = urls.length + 1, t0 = Date.now();
     function step() { done++; $('loadFill').style.width = Math.round(done / total * 100) + '%'; }
-    var msgs = ['Scaldo i motori…', 'Appendo le palline…', 'Spolvero la mappa…', 'Robert allaccia il cappellino…'];
+    var msgs = ['Scaldo i motori…', 'Preparo le provette…', 'Spolvero la mappa…', 'Robert allaccia il cappellino…'];
     var mi = setInterval(function () { $('loadTxt').textContent = msgs[rnd(msgs.length)]; }, 700);
     var jobs = urls.map(function (u) { return new Promise(function (res) { var im = new Image(); im.onload = im.onerror = function () { step(); res(); }; im.src = u; }); });
     jobs.push((document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(step));
@@ -242,7 +279,7 @@
   function newGame() {
     S = {
       stage: 0, giro: 1, hearts: C.cuori, fuel: C.carburanteIniziale, score: 0, streak: 0, shownScore: 0, qTime: C.tempoDomanda,
-      aids: { fifty: 0, radar: 0, vento: 0 }, visited: [], balls: [], stops: 0, lastId: null, newGiro: false, rush: null,
+      aids: { fifty: 0, radar: 0, vento: 0 }, visited: [], tubes: [], tubeBy: {}, stops: 0, lastId: null, newGiro: false, rush: null,
       lookAtStart: unlockedIds(),
       pos: { lat: -90, lon: 0, nome: 'Polo Sud' }, options: [], dest: null, q: null, over: false, paused: false, timer: null
     };
@@ -581,14 +618,15 @@
       Sfx.good(); setTimeout(Sfx.fuel, 350); vib([30, 30, 30]);
       robert.setMood('happy'); robert.react('jump');
       maybeGrantAid(); maybeHeal();
-      if (q.q.fx === 'sr') { Fx.start({ red: true }); setTimeout(Fx.stop, 2600); }   // stronzio = fuochi rossi
+      var sym = q.q.el;
+      if (sym === 'Sr') { Fx.start({ red: true }); setTimeout(Fx.stop, 2600); }   // stronzio = fuochi rossi
       await robert.say($('bubbleText'), T.giusta + ' ' + fmt(T.chimGiusta, { carburante: C.pienoChimica, punti: num(pts) }));
       if (my !== run) return;
-      if (S.balls.indexOf(c.id) < 0) S.balls.push(c.id);
-      var fresh = !passport.balls[c.id]; passport.balls[c.id] = true; savePassport();
+      S.tubeBy[c.id] = sym; if (S.tubes.indexOf(sym) < 0) S.tubes.push(sym);
+      var fresh = !passport.tubes[sym]; passport.tubes[sym] = (passport.tubes[sym] || 0) + 1; savePassport();
       WorldMap.setVisited(visitedForMap());
       await sleep(350);
-      await showBall(c, fresh); if (my !== run) return;
+      await showTube(sym, fresh); if (my !== run) return;
       await showNote(q.q.nota, 'Avanti');
     } else {
       S.streak = 0; renderCombo(); Sfx.bad(); vib([60, 40, 60]);
@@ -610,12 +648,13 @@
     });
   }
 
-  function showBall(c, fresh) {
+  function showTube(sym, fresh) {
     return new Promise(function (resolve) {
-      var ov = $('ballOv'), e = c.elemento;
-      ov.innerHTML = '<div class="ball-big">' + ballSVG(e.s, e.z) + '</div><h3>Pallina di ' + e.nome + '!</h3>' +
-        '<p>' + (fresh ? 'Nuova nel tuo passaporto ✨' : 'Ce l\'avevi già, ma è sempre bellissima') + '</p><small>Tocca per continuare</small>';
-      ov.classList.add('on'); Sfx.ball(); vib([20, 30, 60]);
+      var ov = $('ballOv'), e = ELEM.bySym[sym], sr = sym === 'Sr';
+      ov.classList.toggle('sr', sr);
+      ov.innerHTML = '<div class="tube-big' + (sr ? ' sr' : '') + '">' + tubeOf(sym) + '</div><h3>Provetta di ' + e.nome + '!</h3>' +
+        '<p>' + (sr ? 'Lo stronzio: l\'elemento dorato di Robert ★' : fresh ? 'Nuova nella tua tavola periodica ✨' : 'Ce l\'avevi già, ma è sempre bellissima') + '</p><small>Tocca per continuare</small>';
+      ov.classList.add('on'); Sfx.tube(); vib([20, 30, 60]);
       setTimeout(function () {
         function close() { ov.removeEventListener('pointerdown', close); ov.classList.remove('on'); resolve(); }
         ov.addEventListener('pointerdown', close);
@@ -626,7 +665,8 @@
   function visitedForMap() {
     return S.visited.map(function (v) {
       var c = BY_ID[v.id];
-      return { id: c.id, lat: c.lat, lon: c.lon, ball: S.balls.indexOf(c.id) >= 0, hue: hueOf(c.elemento.z) };
+      var sy = S.tubeBy[c.id];
+      return { id: c.id, lat: c.lat, lon: c.lon, ball: !!sy, hue: hueOf(sy ? ELEM.bySym[sy].z : 20) };
     });
   }
 
@@ -713,13 +753,15 @@
   function rankIndex(score) { var r = 0; C.gradi.forEach(function (g, i) { if (score >= g.min) r = i; }); return r; }
   function isUnlocked(item) {
     var r = item.req; if (!r) return true;
-    var st = store.get('stats', { rank: 0, rush: 0 }), balls = Object.keys(passport.balls).length;
-    return (r.rank === undefined || st.rank >= r.rank) && (r.balls === undefined || balls >= r.balls) && (r.rush === undefined || st.rush >= r.rush);
+    var st = store.get('stats', { rank: 0, rush: 0 }), tubes = tubeCount();
+    return (r.rank === undefined || st.rank >= r.rank) && (r.tubes === undefined || tubes >= r.tubes) && (!r.all || r.all.every(function (id) { return isUnlockedId('hat', id); })) && (r.rush === undefined || st.rush >= r.rush);
   }
+  function isUnlockedId(slot, id) { return Robert.items[slot].some(function (it) { return it.id === id && isUnlocked(it); }); }
   function reqText(item) {
     var r = item.req; if (!r) return '';
     if (r.rank !== undefined) return 'Raggiungi il grado ' + C.gradi[r.rank].nome;
-    if (r.balls !== undefined) return 'Raccogli ' + r.balls + ' palline';
+    if (r.all) return 'Sblocca il cappellino Burgundy e quello Blu';
+    if (r.tubes !== undefined) return 'Raccogli ' + r.tubes + ' provette';
     return 'Trova ' + r.rush + ' paesi in una corsa';
   }
   function unlockedIds() {
@@ -757,9 +799,9 @@
       $('resRush').textContent = noRush ? '' : '🌍 Corsa al tempo: ' + rushFound + (rushFound === 1 ? ' paese' : ' paesi') + ', +' + num(S.rush.score) + ' punti' + (rushNew && rushFound > 0 ? ' · nuovo record!' : '');
       $('resUnlock').textContent = newLooks.length ? '🎁 ' + fmt(T.nuovoLook, { nome: newLooks.map(itemName).join(', ') }) : '';
       var bx = $('resBalls'); bx.innerHTML = '';
-      S.balls.slice(0, 12).forEach(function (id, i) {
-        var c = BY_ID[id], d = document.createElement('div'); d.className = 'pp-ball'; d.style.setProperty('--i', i);
-        d.innerHTML = ballSVG(c.elemento.s, c.elemento.z); bx.appendChild(d);
+      S.tubes.slice(0, 12).forEach(function (sy, i) {
+        var d = document.createElement('div'); d.className = 'pp-tube' + (sy === 'Sr' ? ' sr' : ''); d.style.setProperty('--i', i);
+        d.innerHTML = tubeOf(sy); bx.appendChild(d);
       });
       resRobert.setMood(good ? 'happy' : 'sad');
       $('resText').textContent = '';
@@ -790,7 +832,7 @@
     document.addEventListener('dblclick', function (e) { e.preventDefault(); });
     document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('touchmove', function (e) {
-      if (!(e.target.closest && e.target.closest('.pp-grid-wrap, .note, .closet-grid'))) e.preventDefault();
+      if (!(e.target.closest && e.target.closest('.pp-grid-wrap, .note, .closet-grid, .pt-scroll'))) e.preventDefault();
     }, { passive: false });
     document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.q && S.q.active) pause(true); });
 
@@ -807,6 +849,8 @@
     });
     $('btnAgain').addEventListener('click', startGame);
     $('btnResPassport').addEventListener('click', function () { openPassport('result'); });
+    // Safari su iPad: niente zoom della pagina con il pizzico o con il doppio tocco
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
     $('btnResMenu').addEventListener('click', goToMenu);
     $('btnCloset').addEventListener('click', function () { openCloset('menu'); });
     $('btnResCloset').addEventListener('click', function () { openCloset('result'); });
@@ -817,13 +861,25 @@
     Array.prototype.forEach.call(document.querySelectorAll('#ppTabs .tab'), function (b) {
       b.addEventListener('click', function () { setPpTab(b.getAttribute('data-tab')); });
     });
-    $('ppTree').addEventListener('click', function (e) {
-      var g = e.target.closest && e.target.closest('.tball'); if (!g) return;
-      var c = BY_ID[g.getAttribute('data-id')];
-      Array.prototype.forEach.call(document.querySelectorAll('.tball'), function (x) { x.classList.remove('sel'); });
-      g.classList.add('sel'); Sfx.ball();
-      $('treeCap').textContent = c.elemento.nome + ' (' + c.elemento.s + ') · ' + c.nome;
+    $('ppTable').addEventListener('click', function (e) {
+      var cell = e.target.closest && e.target.closest('.pt-cell');
+      if (cell) { ptSel = cell.getAttribute('data-s'); Sfx.tube && (passport.tubes[ptSel] ? Sfx.tube() : Sfx.tick()); ptShow(ptSel); return; }
+      var b = e.target.closest && e.target.closest('.rc-btn'); if (!b) return;
+      ptZoom = b.id === 'ptPlus' ? Math.min(4, ptZoom * 1.35) : b.id === 'ptMinus' ? Math.max(1, ptZoom / 1.35) : 1; ptApply();
     });
+    // pizzico sulla tavola: ingrandisce senza zoomare la pagina
+    (function () {
+      var pts = {}, d0 = 0, z0 = 1, sc = $('ppTable');
+      sc.addEventListener('pointerdown', function (e) { pts[e.pointerId] = [e.clientX, e.clientY]; if (Object.keys(pts).length === 2) { var a = Object.values(pts); d0 = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); z0 = ptZoom; } });
+      sc.addEventListener('pointermove', function (e) {
+        if (!pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY];
+        if (Object.keys(pts).length === 2 && d0) { var a = Object.values(pts), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); ptZoom = Math.max(1, Math.min(4, z0 * d / d0)); ptApply(); }
+      });
+      function up(e) { delete pts[e.pointerId]; d0 = 0; }
+      sc.addEventListener('pointerup', up); sc.addEventListener('pointercancel', up);
+      sc.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); ptZoom = Math.max(1, Math.min(4, ptZoom * (e.deltaY < 0 ? 1.1 : 0.9))); ptApply(); }, { passive: false });
+      window.addEventListener('resize', function () { if (ppTab === 'table') ptApply(); });
+    })();
   }
 
   /* per i test automatici */

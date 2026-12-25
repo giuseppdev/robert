@@ -63,6 +63,13 @@
     takeoff: function () { var t = now(); noise(t, 1.3, 300, 2600, 0.35, 0.8); tone(110, t, 1.2, 'sawtooth', 0.07, 260); },
     land: function () { var t = now(); noise(t, 0.9, 1800, 200, 0.25, 0.8); tone(90, t + 0.7, 0.25, 'sine', 0.35, 50); },
     ball: function () { var t = now(); [0, 4, 7, 11, 16].forEach(function (s, i) { tone(N(s + 24), t + i * 0.09, 0.5, 'sine', 0.16); }); },
+    // provetta di vetro: tintinnio e bollicine
+    tube: function () {
+      var t = now();
+      [0, 7, 12].forEach(function (st, i) { tone(N(st + 36), t + i * 0.07, 0.5, 'sine', 0.13); });
+      tone(3300, t, 0.1, 'triangle', 0.05); tone(4400, t + 0.07, 0.08, 'triangle', 0.04);
+      for (var i = 0; i < 6; i++) tone(420 + i * 110, t + 0.3 + i * 0.055, 0.07, 'sine', 0.06, 700 + i * 150);
+    },
     aid: function () { var t = now(); tone(500, t, 0.1, 'square', 0.1, 1000); tone(1000, t + 0.1, 0.18, 'square', 0.1, 1500); },
     fuel: function () { var t = now(); for (var i = 0; i < 6; i++) tone(300 + i * 70, t + i * 0.05, 0.08, 'triangle', 0.12); },
     pop: function () { var t = now(); noise(t, 0.35, 3000, 400, 0.35, 0.6); tone(180, t, 0.2, 'sine', 0.3, 50); },

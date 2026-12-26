@@ -150,7 +150,13 @@
 
 
   // Frammento SVG riutilizzabile (anche nella scena dell'aereo del menu e nell'armadio).
-  function markup(o) { return BODY + look(o); }
+  // Ogni Robert ha id propri per sfumature e ritagli: con id uguali, il riferimento puntava al primo Robert della pagina
+  // (spesso in una schermata nascosta) e il cappellino Blurgundy usciva tutto burgundy.
+  var uidN = 0;
+  function markup(o) {
+    var u = 'x' + (++uidN);
+    return (BODY + look(o)).replace(/(id="|url\(#)(rb[A-Za-z]+)/g, '$1$2' + u);
+  }
 
   function createRobert(container, opts) {
     opts = opts || {};
